@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="StreamStub.Tests/StreamStub.Tests.csproj" />
+  <Project Path="StreamStub.Worker/StreamStub.Worker.csproj" />
+</Solution>
