@@ -94,4 +94,63 @@ public class TwitchApiClientTests
         await Assert.ThrowsAsync<HttpRequestException>(
             () => CreateClient(handler).GetFollowedChannelsAsync("42", CancellationToken.None));
     }
+
+    private static string Stream(string id, string login) => $$"""
+        { "id": "{{id}}", "user_id": "u-{{id}}", "user_login": "{{login}}", "user_name": "{{login}}", "game_name": "Game",
+          "title": "Title", "viewer_count": 5, "started_at": "2026-12-11T10:00:00Z", "thumbnail_url": "https://example.com/{width}x{height}.jpg" }
+        """;
+
+    [Fact]
+    public async Task Followed_streams_combines_pages_and_follows_the_cursor()
+    {
+        var handler = new FakeHandler(HttpStatusCode.OK,
+            $$"""{ "data": [ {{Stream("s1", "one")}}, {{Stream("s2", "two")}} ], "pagination": { "cursor": "next=" } }""",
+            $$"""{ "data": [ {{Stream("s3", "three")}} ], "pagination": {} }""");
+
+        var streams = await CreateClient(handler).GetFollowedStreamsAsync("42", CancellationToken.None);
+
+        Assert.Equal(new[] { "one", "two", "three" }, streams.Select(s => s.UserLogin));
+        Assert.Equal(2, handler.Uris.Count);
+        Assert.Equal("/helix/streams/followed", handler.Uris[0].AbsolutePath);
+        Assert.Contains("user_id=42", handler.Uris[0].Query);
+        Assert.Contains("first=100", handler.Uris[0].Query);
+        Assert.DoesNotContain("after=", handler.Uris[0].Query);
+        Assert.Contains("after=next%3D", handler.Uris[1].Query);
+    }
+
+    [Fact]
+    public async Task Followed_streams_stops_after_the_empty_page_that_follows_a_full_page()
+    {
+        var handler = new FakeHandler(HttpStatusCode.OK,
+            $$"""{ "data": [ {{Stream("s1", "one")}} ], "pagination": { "cursor": "c1" } }""",
+            """{ "data": [], "pagination": {} }""");
+
+        var streams = await CreateClient(handler).GetFollowedStreamsAsync("42", CancellationToken.None);
+
+        Assert.Single(streams);
+        Assert.Equal(2, handler.Uris.Count);
+    }
+
+    [Fact]
+    public async Task Followed_streams_returns_each_stream_once_when_pages_overlap()
+    {
+        var handler = new FakeHandler(HttpStatusCode.OK,
+            $$"""{ "data": [ {{Stream("s1", "one")}}, {{Stream("s2", "two")}} ], "pagination": { "cursor": "c1" } }""",
+            $$"""{ "data": [ {{Stream("s2", "two")}}, {{Stream("s3", "three")}} ], "pagination": {} }""");
+
+        var streams = await CreateClient(handler).GetFollowedStreamsAsync("42", CancellationToken.None);
+
+        Assert.Equal(new[] { "s1", "s2", "s3" }, streams.Select(s => s.Id));
+    }
+
+    [Fact]
+    public async Task Followed_streams_is_empty_when_nobody_is_live()
+    {
+        var handler = new FakeHandler(HttpStatusCode.OK, """{ "data": [], "pagination": {} }""");
+
+        var streams = await CreateClient(handler).GetFollowedStreamsAsync("42", CancellationToken.None);
+
+        Assert.Empty(streams);
+        Assert.Single(handler.Uris);
+    }
 }

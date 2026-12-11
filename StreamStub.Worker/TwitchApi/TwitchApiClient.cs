@@ -51,6 +51,38 @@ public sealed class TwitchApiClient(HttpClient client, IAccessTokenProvider toke
         return channels;
     }
 
+    public async Task<IReadOnlyList<LiveStream>> GetFollowedStreamsAsync(string userId, CancellationToken ct)
+    {
+        var seen = new HashSet<string>();
+        var streams = new List<LiveStream>();
+        string? cursor = null;
+
+        do
+        {
+            var url = $"streams/followed?user_id={Uri.EscapeDataString(userId)}&first=100";
+            if (!string.IsNullOrEmpty(cursor))
+                url += $"&after={Uri.EscapeDataString(cursor)}";
+
+            using var request = await CreateRequestAsync(url, ct);
+            using var res = await client.SendAsync(request, ct);
+            res.EnsureSuccessStatusCode();
+
+            var data = await res.Content.ReadFromJsonAsync<StreamsResponse>(ct)
+                ?? throw new InvalidOperationException("Twitch returned no streams result");
+
+            foreach (var stream in data.Data)
+            {
+                if (seen.Add(stream.Id))
+                    streams.Add(stream);
+            }
+
+            cursor = data.Pagination?.Cursor;
+
+        } while (!string.IsNullOrEmpty(cursor));
+
+        return streams;
+    }
+
     private async Task<HttpRequestMessage> CreateRequestAsync(string url, CancellationToken ct)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, url);
