@@ -7,17 +7,17 @@ public class SlipRendererTests
 {
     private static readonly DateTimeOffset Started = new(2026, 3, 14, 18, 30, 0, TimeSpan.Zero);
 
-    private static Slip SampleSlip(string name = "Some Streamer") =>
-        new(name, Started, "https://twitch.tv/some_streamer");
+    private static Slip SampleSlip(string name = "Some Streamer", string game = "Elden Ring") =>
+        new(name, Started, "https://twitch.tv/some_streamer", game);
 
     private static SlipRenderer Renderer() => new(TimeZoneInfo.Utc);
 
-    private static int DarkPixels(SKBitmap bitmap, int top, int bottom)
+    private static int DarkPixels(SKBitmap bitmap, int left, int top, int right, int bottom)
     {
         var count = 0;
         for (var y = top; y < bottom; y++)
         {
-            for (var x = 0; x < bitmap.Width; x++)
+            for (var x = left; x < right; x++)
             {
                 if (bitmap.GetPixel(x, y).Red < 128)
                     count++;
@@ -25,6 +25,12 @@ public class SlipRendererTests
         }
 
         return count;
+    }
+
+    private static void AssertSideMarginsAreClear(SKBitmap bitmap)
+    {
+        Assert.Equal(0, DarkPixels(bitmap, 0, 0, 8, bitmap.Height));
+        Assert.Equal(0, DarkPixels(bitmap, bitmap.Width - 8, 0, bitmap.Width, bitmap.Height));
     }
 
     [Fact]
@@ -40,7 +46,7 @@ public class SlipRendererTests
     {
         using var bitmap = Renderer().Render(SampleSlip());
 
-        Assert.InRange(bitmap.Height, 300, 1199);
+        Assert.InRange(bitmap.Height, 400, 1399);
     }
 
     [Fact]
@@ -49,16 +55,29 @@ public class SlipRendererTests
         using var bitmap = Renderer().Render(SampleSlip());
 
         Assert.Equal(SKColors.White, bitmap.GetPixel(0, 0));
-        Assert.True(DarkPixels(bitmap, 0, bitmap.Height) > 1000);
+        Assert.True(DarkPixels(bitmap, 0, 0, bitmap.Width, bitmap.Height) > 1000);
     }
 
     [Fact]
-    public void The_qr_code_is_drawn_in_the_lower_half()
+    public void The_qr_code_is_drawn_in_the_right_hand_column()
     {
         using var bitmap = Renderer().Render(SampleSlip());
 
-        var lowerHalfDark = DarkPixels(bitmap, bitmap.Height / 2 - 60, bitmap.Height - 100);
-        Assert.True(lowerHalfDark > 5000);
+        var rightColumnDark = DarkPixels(bitmap, 340, bitmap.Height / 2, bitmap.Width - 22, bitmap.Height - 100);
+        Assert.True(rightColumnDark > 5000);
+    }
+
+    [Fact]
+    public void A_missing_game_still_renders_a_complete_slip()
+    {
+        using var withGame = Renderer().Render(SampleSlip());
+        using var withoutGame = Renderer().Render(SampleSlip(game: ""));
+
+        Assert.Equal(SlipRenderer.Width, withoutGame.Width);
+        Assert.True(DarkPixels(withoutGame, 0, 0, withoutGame.Width, withoutGame.Height) > 1000);
+        Assert.NotEqual(
+            DarkPixels(withGame, 0, 0, withGame.Width, withGame.Height),
+            DarkPixels(withoutGame, 0, 0, withoutGame.Width, withoutGame.Height));
     }
 
     [Fact]
@@ -67,14 +86,14 @@ public class SlipRendererTests
         using var bitmap = Renderer().Render(SampleSlip(new string('W', 25)));
 
         Assert.Equal(SlipRenderer.Width, bitmap.Width);
-        // Margins stay clear: nothing dark in the outer 8 pixels on either side.
-        for (var y = 0; y < bitmap.Height; y++)
-        {
-            for (var x = 0; x < 8; x++)
-            {
-                Assert.True(bitmap.GetPixel(x, y).Red >= 128);
-                Assert.True(bitmap.GetPixel(bitmap.Width - 1 - x, y).Red >= 128);
-            }
-        }
+        AssertSideMarginsAreClear(bitmap);
+    }
+
+    [Fact]
+    public void A_long_game_name_does_not_overflow_the_margins()
+    {
+        using var bitmap = Renderer().Render(SampleSlip(game: "The Legend of Zelda: Tears of the Kingdom Collector's Edition"));
+
+        AssertSideMarginsAreClear(bitmap);
     }
 }

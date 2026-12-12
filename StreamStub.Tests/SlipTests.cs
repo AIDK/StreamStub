@@ -13,7 +13,7 @@ public class SlipTests
         UserId = "42",
         UserLogin = "some_streamer",
         UserName = "Some Streamer",
-        GameName = "Game",
+        GameName = "Elden Ring",
         Title = "Title",
         StartedAt = Started
     };
@@ -32,6 +32,14 @@ public class SlipTests
         var slip = Slip.From(Stream());
 
         Assert.Equal("https://twitch.tv/some_streamer", slip.Url);
+    }
+
+    [Fact]
+    public void From_carries_the_game_name()
+    {
+        var slip = Slip.From(Stream());
+
+        Assert.Equal("Elden Ring", slip.GameName);
     }
 
     [Fact]
