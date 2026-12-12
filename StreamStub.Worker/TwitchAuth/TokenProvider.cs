@@ -5,13 +5,19 @@ public sealed class TokenProvider(ILogger<TokenProvider> logger, ITokenStore sto
     private static readonly TimeSpan RefreshWindow = TimeSpan.FromMinutes(5);
     private readonly SemaphoreSlim _semaphore = new(1, 1);
 
+    // Refresh tokens are single-use: a token that failed to save must not be lost, or the next load sees a dead one.
+    private StoredToken? _unsaved;
+
     public async Task<string> GetAccessTokenAsync(CancellationToken ct)
     {
         await _semaphore.WaitAsync(ct);
 
         try
         {
-            var storedToken = await store.LoadAsync(ct);
+            if (_unsaved is not null)
+                await PersistAsync(_unsaved, ct);
+
+            var storedToken = _unsaved ?? await store.LoadAsync(ct);
             var action = TokenDecider.Decide(storedToken, RefreshWindow, DateTimeOffset.UtcNow); // Decide guarantees non-null
 
             switch (action)
@@ -28,7 +34,7 @@ public sealed class TokenProvider(ILogger<TokenProvider> logger, ITokenStore sto
                         //STEP: convert token for saving
                         var stored = StoredToken.From(refreshed, DateTimeOffset.UtcNow);
                         //STEP: save converted token
-                        await store.SaveAsync(stored, ct);
+                        await PersistAsync(stored, ct);
                         //STEP: return refreshed token
                         return stored.AccessToken;
                     }
@@ -62,8 +68,23 @@ public sealed class TokenProvider(ILogger<TokenProvider> logger, ITokenStore sto
 
         //STEP: build token and then save it (locally)
         var storedToken = StoredToken.From(token, DateTimeOffset.UtcNow);
-        await store.SaveAsync(storedToken, ct);
+        await PersistAsync(storedToken, ct);
 
         return storedToken.AccessToken;
+    }
+
+    private async Task PersistAsync(StoredToken token, CancellationToken ct)
+    {
+        _unsaved = token;
+
+        try
+        {
+            await store.SaveAsync(token, ct);
+            _unsaved = null;
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            logger.LogError(ex, "Could not save the token; keeping it in memory and retrying on the next request");
+        }
     }
 }

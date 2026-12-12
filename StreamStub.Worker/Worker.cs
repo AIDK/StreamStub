@@ -23,7 +23,8 @@ public class Worker(
         } while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 
-    private async Task PollOnceAsync(CancellationToken ct)
+    // HttpClient timeouts surface as TaskCanceledException, so check the token, not the exception type.
+    internal async Task PollOnceAsync(CancellationToken ct)
     {
         IReadOnlyList<LiveStream> streams;
 
@@ -32,7 +33,7 @@ public class Worker(
             _userId ??= (await client.GetCurrentUserAsync(ct)).Id;
             streams = await client.GetFollowedStreamsAsync(_userId, ct);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             logger.LogWarning(ex, "Poll failed, will retry next tick");
             return;
@@ -45,7 +46,7 @@ public class Worker(
             {
                 await sink.NotifyAsync(stream, ct);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!ct.IsCancellationRequested)
             {
                 logger.LogError(ex, "Failed to notify for {Streamer}", stream.UserLogin);
             }
