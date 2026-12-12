@@ -1,4 +1,6 @@
 using StreamStub.Worker;
+using StreamStub.Worker.Notifications;
+using StreamStub.Worker.Tracking;
 using StreamStub.Worker.TwitchApi;
 using StreamStub.Worker.TwitchAuth;
 
@@ -23,6 +25,8 @@ builder.Services.AddHttpClient<TwitchApiClient>(
 
 builder.Services.AddSingleton<ITokenStore, FileTokenStore>();
 builder.Services.AddSingleton<IAccessTokenProvider, TokenProvider>();
+builder.Services.AddSingleton<INotificationSink, ConsoleSink>();
+builder.Services.AddSingleton(new LiveStateTracker(TimeSpan.FromMinutes(30)));
 
 var host = builder.Build();
 host.Run();
