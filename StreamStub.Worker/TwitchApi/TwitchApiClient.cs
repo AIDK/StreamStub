@@ -83,6 +83,19 @@ public sealed class TwitchApiClient(HttpClient client, IAccessTokenProvider toke
         return streams;
     }
 
+    // Null when the channel is not live right now.
+    public async Task<LiveStream?> GetStreamByLoginAsync(string login, CancellationToken ct)
+    {
+        using var request = await CreateRequestAsync($"streams?user_login={Uri.EscapeDataString(login)}&first=1", ct);
+        using var res = await client.SendAsync(request, ct);
+        res.EnsureSuccessStatusCode();
+
+        var data = await res.Content.ReadFromJsonAsync<StreamsResponse>(ct)
+            ?? throw new InvalidOperationException("Twitch returned no streams result");
+
+        return data.Data.FirstOrDefault();
+    }
+
     private async Task<HttpRequestMessage> CreateRequestAsync(string url, CancellationToken ct)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, url);

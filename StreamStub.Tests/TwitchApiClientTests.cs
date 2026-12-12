@@ -144,6 +144,41 @@ public class TwitchApiClientTests
     }
 
     [Fact]
+    public async Task A_live_channel_is_found_by_its_login()
+    {
+        var handler = new FakeHandler(HttpStatusCode.OK,
+            $$"""{ "data": [ {{Stream("s1", "ninja")}} ], "pagination": {} }""");
+
+        var stream = await CreateClient(handler).GetStreamByLoginAsync("ninja", CancellationToken.None);
+
+        Assert.Equal("ninja", stream!.UserLogin);
+        var uri = Assert.Single(handler.Uris);
+        Assert.Equal("/helix/streams", uri.AbsolutePath);
+        Assert.Contains("user_login=ninja", uri.Query);
+        Assert.Contains("first=1", uri.Query);
+    }
+
+    [Fact]
+    public async Task A_channel_that_is_not_live_gives_null()
+    {
+        var handler = new FakeHandler(HttpStatusCode.OK, """{ "data": [], "pagination": {} }""");
+
+        var stream = await CreateClient(handler).GetStreamByLoginAsync("ninja", CancellationToken.None);
+
+        Assert.Null(stream);
+    }
+
+    [Fact]
+    public async Task The_login_is_escaped_in_the_query()
+    {
+        var handler = new FakeHandler(HttpStatusCode.OK, """{ "data": [], "pagination": {} }""");
+
+        await CreateClient(handler).GetStreamByLoginAsync("a&b=c", CancellationToken.None);
+
+        Assert.Contains("user_login=a%26b%3Dc", Assert.Single(handler.Uris).Query);
+    }
+
+    [Fact]
     public async Task Followed_streams_is_empty_when_nobody_is_live()
     {
         var handler = new FakeHandler(HttpStatusCode.OK, """{ "data": [], "pagination": {} }""");

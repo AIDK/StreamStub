@@ -74,22 +74,57 @@ if (printer.Mode != PrinterMode.None)
 
 var host = builder.Build();
 
-// dotnet run -- --test-print : send one sample slip through the configured sinks and exit.
-if (args.Contains("--test-print"))
+// dotnet run -- --test-print [twitch link or login] : send one slip through the configured sinks and exit.
+// With a channel, a live channel's real details are used, so the QR code can be scanned.
+var testPrint = Array.IndexOf(args, "--test-print");
+if (testPrint >= 0)
 {
-    var sample = new LiveStream
-    {
-        Id = "test",
-        UserId = "test",
-        UserLogin = "some_streamer",
-        UserName = "Some Streamer",
-        GameName = "Elden Ring",
-        Title = "Test slip",
-        StartedAt = DateTimeOffset.UtcNow
-    };
+    var target = testPrint + 1 < args.Length && !args[testPrint + 1].StartsWith("--") ? args[testPrint + 1] : null;
+    var stream = SampleStream("some_streamer", "Some Streamer", "Elden Ring");
 
-    await host.Services.GetRequiredService<INotificationSink>().NotifyAsync(sample, CancellationToken.None);
+    if (target is not null)
+    {
+        if (!TwitchLogin.TryParse(target, out var login))
+        {
+            Console.Error.WriteLine($"'{target}' is not a Twitch login or twitch.tv link.");
+            Environment.ExitCode = 1;
+            return;
+        }
+
+        try
+        {
+            var live = await host.Services.GetRequiredService<TwitchApiClient>().GetStreamByLoginAsync(login, CancellationToken.None);
+            if (live is null)
+            {
+                Console.WriteLine($"{login} is not live right now, so this slip uses sample details. The QR code still points at their channel.");
+                stream = SampleStream(login, login, "Just Chatting");
+            }
+            else
+            {
+                stream = live;
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            Console.Error.WriteLine($"Could not look up {login} on Twitch: {ex.Message}");
+            Environment.ExitCode = 1;
+            return;
+        }
+    }
+
+    await host.Services.GetRequiredService<INotificationSink>().NotifyAsync(stream, CancellationToken.None);
     return;
 }
 
 host.Run();
+
+static LiveStream SampleStream(string login, string name, string game) => new()
+{
+    Id = "test",
+    UserId = "test",
+    UserLogin = login,
+    UserName = name,
+    GameName = game,
+    Title = "Test slip",
+    StartedAt = DateTimeOffset.UtcNow
+};

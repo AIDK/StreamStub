@@ -64,6 +64,12 @@ $env:Printer__Mode = "File"
 dotnet run -- --test-print
 ```
 
+To use a real channel, so you can scan the QR code, pass a login or a twitch.tv link. If the channel is live, its real name, game and start time are used; if not, you get a sample slip that still points at that channel:
+
+```powershell
+dotnet run -- --test-print https://www.twitch.tv/some_channel
+```
+
 In `File` mode this writes the raw printer bytes (`.bin`) and a `.png` of the slip to `%LOCALAPPDATA%\StreamStub\slips`, so you can open the picture and see exactly what would print.
 
 ## Where things are stored
