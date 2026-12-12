@@ -52,6 +52,7 @@ The slip is drawn as one 576-pixel-wide image (a small newspaper front page: hea
 | `Printer:Mode` | `None` (default, console only), `File` or `Spooler` |
 | `Printer:PrinterName` | `Spooler` mode: the printer's name in Windows |
 | `Printer:OutputDirectory` | `File` mode: where the `.bin` files go (default `%LOCALAPPDATA%\StreamStub\slips`) |
+| `Printer:PreviewDirectory` | Where a PNG of each slip is saved. Defaults to the output directory in `File` mode, and is off in `Spooler` mode unless set |
 
 `Spooler` mode sends raw bytes through the Windows print spooler. Add the printer with the built-in **Generic / Text Only** driver, so Windows does not reformat the data.
 
@@ -62,6 +63,8 @@ cd StreamStub.Worker
 $env:Printer__Mode = "File"
 dotnet run -- --test-print
 ```
+
+In `File` mode this writes the raw printer bytes (`.bin`) and a `.png` of the slip to `%LOCALAPPDATA%\StreamStub\slips`, so you can open the picture and see exactly what would print.
 
 ## Where things are stored
 

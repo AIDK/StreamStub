@@ -44,7 +44,8 @@ if (printer.Mode != PrinterMode.None)
 {
     builder.Services.AddSingleton(new SlipRenderer());
     builder.Services.AddSingleton(new EscPosEncoder());
-    builder.Services.AddSingleton<PrinterSink>();
+
+    string? previewDirectory = string.IsNullOrWhiteSpace(printer.PreviewDirectory) ? null : printer.PreviewDirectory;
 
     if (printer.Mode == PrinterMode.Spooler)
     {
@@ -59,8 +60,16 @@ if (printer.Mode != PrinterMode.None)
             ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StreamStub", "slips")
             : printer.OutputDirectory;
 
+        previewDirectory ??= directory;
         builder.Services.AddSingleton<IPrinterTransport>(new FileTransport(directory));
     }
+
+    builder.Services.AddSingleton(sp => new PrinterSink(
+        sp.GetRequiredService<SlipRenderer>(),
+        sp.GetRequiredService<EscPosEncoder>(),
+        sp.GetRequiredService<IPrinterTransport>(),
+        sp.GetRequiredService<ILogger<PrinterSink>>(),
+        previewDirectory));
 }
 
 var host = builder.Build();

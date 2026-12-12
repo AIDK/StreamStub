@@ -5,8 +5,19 @@ using StreamStub.Worker.TwitchApi;
 
 namespace StreamStub.Tests;
 
-public class PrinterSinkTests
+public class PrinterSinkTests : IDisposable
 {
+    private readonly string _previews = Path.Combine(Path.GetTempPath(), "streamstub-previews-" + Guid.NewGuid().ToString("N"));
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_previews))
+            Directory.Delete(_previews, recursive: true);
+
+        if (File.Exists(_previews))
+            File.Delete(_previews);
+    }
+
     private static readonly DateTimeOffset Started = new(2026, 3, 14, 18, 30, 0, TimeSpan.Zero);
 
     private static LiveStream Stream(string login = "some_streamer", string name = "Some Streamer") => new()
@@ -58,6 +69,41 @@ public class PrinterSinkTests
         using var bitmap = renderer.Render(Slip.From(Stream()));
         var written = Assert.Single(transport.Written);
         Assert.Equal(encoder.Encode(bitmap), written);
+    }
+
+    [Fact]
+    public async Task A_preview_png_of_the_printed_slip_is_saved_when_a_directory_is_set()
+    {
+        var sink = new PrinterSink(new SlipRenderer(TimeZoneInfo.Utc), new EscPosEncoder(), new RecordingTransport(), NullLogger<PrinterSink>.Instance, _previews);
+
+        await sink.NotifyAsync(Stream(), CancellationToken.None);
+
+        var file = Assert.Single(Directory.GetFiles(_previews, "slip-*.png"));
+        using var decoded = SkiaSharp.SKBitmap.Decode(file);
+        Assert.Equal(SlipRenderer.Width, decoded.Width);
+    }
+
+    [Fact]
+    public async Task No_preview_is_saved_when_no_directory_is_set()
+    {
+        var sink = new PrinterSink(new SlipRenderer(TimeZoneInfo.Utc), new EscPosEncoder(), new RecordingTransport(), NullLogger<PrinterSink>.Instance);
+
+        await sink.NotifyAsync(Stream(), CancellationToken.None);
+
+        Assert.False(Directory.Exists(_previews));
+    }
+
+    [Fact]
+    public async Task A_preview_that_cannot_be_saved_does_not_stop_the_print()
+    {
+        // A file where the preview directory should be makes CreateDirectory fail.
+        await File.WriteAllTextAsync(_previews, "not a directory");
+        var transport = new RecordingTransport();
+        var sink = new PrinterSink(new SlipRenderer(TimeZoneInfo.Utc), new EscPosEncoder(), transport, NullLogger<PrinterSink>.Instance, _previews);
+
+        await sink.NotifyAsync(Stream(), CancellationToken.None);
+
+        Assert.Single(transport.Written);
     }
 
     [Fact]

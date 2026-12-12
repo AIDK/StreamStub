@@ -18,4 +18,7 @@ public sealed class PrinterOptions
 
     // File mode: where the .bin files go. Empty means %LOCALAPPDATA%\StreamStub\slips.
     public string OutputDirectory { get; set; } = "";
+
+    // Where a PNG of each slip is saved. Empty means the output directory in File mode and no previews otherwise.
+    public string PreviewDirectory { get; set; } = "";
 }
