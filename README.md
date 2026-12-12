@@ -91,8 +91,6 @@ The tests cover the live-state logic (baseline, cooldown, outages), the Twitch A
 ## Roadmap
 
 - Try the slips on a real receipt printer, then tune the threshold, feed and cut
-- The streamer's logo on the slip
-- Font fallback for display names with non-Latin characters
 - Save the tracker's state to disk, so a restart does not forget who was recently live
 - Recover automatically when Twitch revokes an access token early
 - Move the poll interval and cooldown into configuration

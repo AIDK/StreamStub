@@ -35,6 +35,10 @@ public sealed class SlipRenderer(TimeZoneInfo? timeZone = null)
         canvas.Clear(SKColors.White);
         using var fonts = new Fonts();
 
+        // A name no installed font can draw would print as empty boxes, so show the login instead.
+        var name = fonts.CanDraw(slip.StreamerName) ? slip.StreamerName : slip.Login;
+        var game = fonts.CanDraw(slip.GameName) ? slip.GameName : "";
+
         var y = 18f;
         DrawText(canvas, start.ToString("ddd d MMMM yyyy", Culture), fonts.Italic, 22, Margin, y, SKTextAlign.Left);
         DrawText(canvas, $"{time} EDITION", fonts.Italic, 22, Width - Margin, y, SKTextAlign.Right);
@@ -42,15 +46,17 @@ public sealed class SlipRenderer(TimeZoneInfo? timeZone = null)
         y = DrawText(canvas, "THE STREAM TIMES", fonts.Masthead, 56, Width / 2f, y, SKTextAlign.Center, Width - 30) + 6;
         y = DoubleRule(canvas, y) + 16;
 
-        y = DrawHeadline(canvas, fonts.Headline, $"{slip.StreamerName.ToUpperInvariant()} GOES LIVE", y) + 8;
+        var headline = $"{name.ToUpperInvariant()} GOES LIVE";
+        y = DrawHeadline(canvas, fonts.For(fonts.Headline, headline), headline, y) + 8;
 
-        var subhead = HasGame(slip) ? $"Fans rush to follow {slip.GameName} broadcast" : "Fans rush to follow the broadcast";
-        y = DrawText(canvas, subhead, fonts.Italic, 28, Width / 2f, y, SKTextAlign.Center, Width - 2 * Margin) + 14;
+        var subhead = HasGame(game) ? $"Fans rush to follow {game} broadcast" : "Fans rush to follow the broadcast";
+        y = DrawText(canvas, subhead, fonts.For(fonts.Italic, subhead), 28, Width / 2f, y, SKTextAlign.Center, Width - 2 * Margin) + 14;
         FillRect(canvas, Margin, y, Width - 2 * Margin, 2);
         y += 18;
 
         var columnTop = y;
-        var bodyBottom = DrawBody(canvas, fonts.Body, BuildBody(slip, time, start.ToString("dddd", Culture)), columnTop);
+        var body = BuildBody(name, game, time, start.ToString("dddd", Culture));
+        var bodyBottom = DrawBody(canvas, fonts.For(fonts.Body, body), body, columnTop);
 
         var qrBottom = DrawQr(canvas, slip.Url, 445, columnTop, QrSize);
         var labelBottom = DrawText(canvas, "SCAN TO READ MORE", fonts.Label, 22, 445, qrBottom + 8, SKTextAlign.Center, Width - Margin - 336);
@@ -69,12 +75,12 @@ public sealed class SlipRenderer(TimeZoneInfo? timeZone = null)
         File.WriteAllBytes(path, data.ToArray());
     }
 
-    private static bool HasGame(Slip slip) => !string.IsNullOrWhiteSpace(slip.GameName);
+    private static bool HasGame(string game) => !string.IsNullOrWhiteSpace(game);
 
-    private static string BuildBody(Slip slip, string time, string weekday)
+    private static string BuildBody(string name, string game, string time, string weekday)
     {
-        var playing = HasGame(slip) ? $" Playing {slip.GameName}." : "";
-        return $"TWITCH — {slip.StreamerName} began broadcasting at {time} on {weekday}.{playing} Readers may follow the story live by scanning the code.";
+        var playing = HasGame(game) ? $" Playing {game}." : "";
+        return $"TWITCH — {name} began broadcasting at {time} on {weekday}.{playing} Readers may follow the story live by scanning the code.";
     }
 
     // Shrinks the headline until it fits the allowed number of lines within the margins.
@@ -230,14 +236,56 @@ public sealed class SlipRenderer(TimeZoneInfo? timeZone = null)
 
     private sealed class Fonts : IDisposable
     {
+        private readonly List<SKTypeface> _fallbacks = [];
+
         public SKTypeface Masthead { get; } = SKTypeface.FromFamilyName("Times New Roman", SKFontStyle.Bold);
         public SKTypeface Headline { get; } = SKTypeface.FromFamilyName("Georgia", SKFontStyle.Bold);
         public SKTypeface Body { get; } = SKTypeface.FromFamilyName("Georgia");
         public SKTypeface Italic { get; } = SKTypeface.FromFamilyName("Georgia", SKFontStyle.Italic);
         public SKTypeface Label { get; } = SKTypeface.FromFamilyName("Segoe UI", SKFontStyle.Bold);
 
+        public bool CanDraw(string text) =>
+            Cover(Headline, text) is not null && Cover(Body, text) is not null && Cover(Italic, text) is not null;
+
+        // The face to draw with: the preferred one if it has every glyph, otherwise an installed font that does.
+        public SKTypeface For(SKTypeface preferred, string text) => Cover(preferred, text) ?? preferred;
+
+        private SKTypeface? Cover(SKTypeface preferred, string text)
+        {
+            if (HasGlyphs(preferred, text))
+                return preferred;
+
+            foreach (var rune in text.EnumerateRunes())
+            {
+                if (HasGlyphs(preferred, rune.ToString()))
+                    continue;
+
+                var fallback = SKFontManager.Default.MatchCharacter(preferred.FamilyName, preferred.FontStyle, null, rune.Value);
+                if (fallback is not null && HasGlyphs(fallback, text))
+                {
+                    _fallbacks.Add(fallback);
+                    return fallback;
+                }
+
+                fallback?.Dispose();
+                return null;
+            }
+
+            return null;
+        }
+
+        // Glyph id 0 is the font's "missing character" box.
+        private static bool HasGlyphs(SKTypeface face, string text)
+        {
+            using var font = new SKFont(face);
+            return font.GetGlyphs(text).All(glyph => glyph != 0);
+        }
+
         public void Dispose()
         {
+            foreach (var fallback in _fallbacks)
+                fallback.Dispose();
+
             Masthead.Dispose();
             Headline.Dispose();
             Body.Dispose();
