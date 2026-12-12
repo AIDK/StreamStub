@@ -1,5 +1,6 @@
 using StreamStub.Worker;
 using StreamStub.Worker.Notifications;
+using StreamStub.Worker.Printing;
 using StreamStub.Worker.Tracking;
 using StreamStub.Worker.TwitchApi;
 using StreamStub.Worker.TwitchAuth;
@@ -25,8 +26,61 @@ builder.Services.AddHttpClient<TwitchApiClient>(
 
 builder.Services.AddSingleton<ITokenStore, FileTokenStore>();
 builder.Services.AddSingleton<IAccessTokenProvider, TokenProvider>();
-builder.Services.AddSingleton<INotificationSink, ConsoleSink>();
 builder.Services.AddSingleton(new LiveStateTracker(TimeSpan.FromMinutes(30)));
 
+var printer = builder.Configuration.GetSection(PrinterOptions.SectionName).Get<PrinterOptions>() ?? new PrinterOptions();
+
+builder.Services.AddSingleton<ConsoleSink>();
+builder.Services.AddSingleton<INotificationSink>(sp =>
+{
+    var sinks = new List<INotificationSink> { sp.GetRequiredService<ConsoleSink>() };
+    if (printer.Mode != PrinterMode.None)
+        sinks.Add(sp.GetRequiredService<PrinterSink>());
+
+    return new CompositeSink(sinks, sp.GetRequiredService<ILogger<CompositeSink>>());
+});
+
+if (printer.Mode != PrinterMode.None)
+{
+    builder.Services.AddSingleton(new SlipRenderer());
+    builder.Services.AddSingleton(new EscPosEncoder());
+    builder.Services.AddSingleton<PrinterSink>();
+
+    if (printer.Mode == PrinterMode.Spooler)
+    {
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("Printer:Mode Spooler needs Windows.");
+
+        builder.Services.AddSingleton<IPrinterTransport>(new SpoolerTransport(printer.PrinterName));
+    }
+    else
+    {
+        var directory = string.IsNullOrWhiteSpace(printer.OutputDirectory)
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StreamStub", "slips")
+            : printer.OutputDirectory;
+
+        builder.Services.AddSingleton<IPrinterTransport>(new FileTransport(directory));
+    }
+}
+
 var host = builder.Build();
+
+// dotnet run -- --test-print : send one sample slip through the configured sinks and exit.
+if (args.Contains("--test-print"))
+{
+    var sample = new LiveStream
+    {
+        Id = "test",
+        UserId = "test",
+        UserLogin = "some_streamer",
+        UserName = "Some Streamer",
+        GameName = "Elden Ring",
+        Title = "Test slip",
+        StartedAt = DateTimeOffset.UtcNow
+    };
+
+    await host.Services.GetRequiredService<INotificationSink>().NotifyAsync(sample, CancellationToken.None);
+    return;
+}
+
 host.Run();
