@@ -35,6 +35,14 @@ public class SlipTests
     }
 
     [Fact]
+    public void The_login_is_the_last_part_of_the_url()
+    {
+        var slip = Slip.From(Stream());
+
+        Assert.Equal("some_streamer", slip.Login);
+    }
+
+    [Fact]
     public void From_carries_the_game_name()
     {
         var slip = Slip.From(Stream());

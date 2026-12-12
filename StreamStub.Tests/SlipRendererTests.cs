@@ -90,6 +90,38 @@ public class SlipRendererTests
     }
 
     [Fact]
+    public void Different_japanese_names_draw_different_glyphs_not_identical_empty_boxes()
+    {
+        // Needs an installed font with Japanese glyphs, as Windows has.
+        if (SKFontManager.Default.MatchCharacter('ゆ') is null)
+            return;
+
+        using var first = Renderer().Render(SampleSlip("ゆうた"));
+        using var second = Renderer().Render(SampleSlip("あいう"));
+
+        Assert.False(first.Bytes.SequenceEqual(second.Bytes));
+    }
+
+    [Fact]
+    public void A_name_no_font_can_draw_falls_back_to_the_login()
+    {
+        // Private-use code points have no glyphs in any installed font.
+        using var unprintable = Renderer().Render(SampleSlip(""));
+        using var login = Renderer().Render(SampleSlip("some_streamer"));
+
+        Assert.True(unprintable.Bytes.SequenceEqual(login.Bytes));
+    }
+
+    [Fact]
+    public void A_game_no_font_can_draw_is_left_out()
+    {
+        using var unprintable = Renderer().Render(SampleSlip(game: ""));
+        using var none = Renderer().Render(SampleSlip(game: ""));
+
+        Assert.True(unprintable.Bytes.SequenceEqual(none.Bytes));
+    }
+
+    [Fact]
     public void A_long_game_name_does_not_overflow_the_margins()
     {
         using var bitmap = Renderer().Render(SampleSlip(game: "The Legend of Zelda: Tears of the Kingdom Collector's Edition"));
