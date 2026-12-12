@@ -2,7 +2,7 @@
 
 StreamStub watches the Twitch streamers you follow and prints a "stub" when one of them goes live. The plan is a receipt-printer slip with the streamer's logo and a QR code that opens the stream.
 
-**Status:** early. The Twitch side works end to end, and announcements currently go to the console. The receipt printer is not built yet.
+**Status:** early. The Twitch side works end to end and announcements go to the console. The slip renderer and ESC/POS output are built and tested, but not yet tried on a real printer (none bought yet). Until then slips can be written to files.
 
 ## How it works
 
@@ -43,6 +43,26 @@ Authentication uses Twitch's device-code flow with a public client, so there is 
 
 After that, each streamer who goes live produces a line in the console with their name, the time they started and a link to the stream.
 
+## Printing
+
+The slip is drawn as one 576-pixel-wide image (a small newspaper front page: headline, article text and a QR code that opens the stream), converted to ESC/POS raster commands, and sent to the printer. Configure it in the `Printer` section:
+
+| Setting | Meaning |
+| --- | --- |
+| `Printer:Mode` | `None` (default, console only), `File` or `Spooler` |
+| `Printer:PrinterName` | `Spooler` mode: the printer's name in Windows |
+| `Printer:OutputDirectory` | `File` mode: where the `.bin` files go (default `%LOCALAPPDATA%\StreamStub\slips`) |
+
+`Spooler` mode sends raw bytes through the Windows print spooler. Add the printer with the built-in **Generic / Text Only** driver, so Windows does not reformat the data.
+
+Try it without waiting for a streamer to go live:
+
+```powershell
+cd StreamStub.Worker
+$env:Printer__Mode = "File"
+dotnet run -- --test-print
+```
+
 ## Where things are stored
 
 - **Client ID:** your user-secrets store. It is never written to the repository.
@@ -63,13 +83,16 @@ The tests cover the live-state logic (baseline, cooldown, outages), the Twitch A
 | `StreamStub.Worker/TwitchAuth` | Device-code login, token refresh and token storage |
 | `StreamStub.Worker/TwitchApi` | Typed client and models for the Twitch Helix API |
 | `StreamStub.Worker/Tracking` | `LiveStateTracker`, which decides which streams to announce |
-| `StreamStub.Worker/Notifications` | `INotificationSink` and `ConsoleSink` |
+| `StreamStub.Worker/Notifications` | `INotificationSink`, `ConsoleSink`, `PrinterSink` and `CompositeSink` |
+| `StreamStub.Worker/Printing` | Slip model and renderer, ESC/POS encoder, file and spooler transports |
 | `StreamStub.Worker/Worker.cs` | The polling loop that ties these together |
 | `StreamStub.Tests` | xUnit tests |
 
 ## Roadmap
 
-- Receipt-printer sink (ESC/POS over the network), with the streamer's logo and a QR code linking to the stream
+- Try the slips on a real receipt printer, then tune the threshold, feed and cut
+- The streamer's logo on the slip
+- Font fallback for display names with non-Latin characters
 - Save the tracker's state to disk, so a restart does not forget who was recently live
 - Recover automatically when Twitch revokes an access token early
 - Move the poll interval and cooldown into configuration
