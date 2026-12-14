@@ -55,6 +55,21 @@ The slip is drawn as one 576-pixel-wide image, converted to ESC/POS raster comma
 | `boardingpass` | An airline boarding pass: AFK → TTV, flight, gate and seat, with a tear-off QR stub |
 | `fortune` | A fortune-cookie slip with a prediction and lucky numbers |
 
+<table>
+  <tr>
+    <td align="center"><img src="docs/styles/newspaper.png" width="260" alt="newspaper style"><br><code>newspaper</code></td>
+    <td align="center"><img src="docs/styles/ticket.png" width="260" alt="ticket style"><br><code>ticket</code></td>
+    <td align="center"><img src="docs/styles/receipt.png" width="260" alt="receipt style"><br><code>receipt</code></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/styles/boardingpass.png" width="260" alt="boarding pass style"><br><code>boardingpass</code></td>
+    <td align="center"><img src="docs/styles/fortune.png" width="260" alt="fortune style"><br><code>fortune</code></td>
+    <td></td>
+  </tr>
+</table>
+
+The images are rendered from a made-up sample slip. To regenerate them after changing a style, render each style with `SlipStyles.All()` and save the bitmaps with `SlipRenderer.SavePng` into `docs/styles`.
+
 Configure it in the `Printer` section:
 
 | Setting | Meaning |
