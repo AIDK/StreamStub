@@ -12,18 +12,19 @@ public sealed class PrinterSink(
 {
     public async Task NotifyAsync(LiveStream stream, CancellationToken ct)
     {
-        using var bitmap = renderer.Render(Slip.From(stream));
+        var style = renderer.Pick();
+        using var bitmap = style.Render(Slip.From(stream));
         var bytes = encoder.Encode(bitmap);
 
         await transport.WriteAsync(bytes, ct);
 
-        logger.LogInformation("Printed slip for {Streamer}", stream.UserName);
+        logger.LogInformation("Printed {Style} slip for {Streamer}", style.Name, stream.UserName);
 
-        SavePreview(bitmap);
+        SavePreview(bitmap, style.Name);
     }
 
     // A PNG of exactly what was sent, so a slip can be checked without a printer. Never blocks printing.
-    private void SavePreview(SkiaSharp.SKBitmap bitmap)
+    private void SavePreview(SkiaSharp.SKBitmap bitmap, string style)
     {
         if (string.IsNullOrWhiteSpace(previewDirectory))
             return;
@@ -33,7 +34,7 @@ public sealed class PrinterSink(
             Directory.CreateDirectory(previewDirectory);
 
             var unique = Guid.NewGuid().ToString("N")[..6];
-            var path = Path.Combine(previewDirectory, $"slip-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}-{unique}.png");
+            var path = Path.Combine(previewDirectory, $"slip-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}-{unique}-{style}.png");
             SlipRenderer.SavePng(bitmap, path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

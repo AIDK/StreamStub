@@ -42,7 +42,10 @@ builder.Services.AddSingleton<INotificationSink>(sp =>
 
 if (printer.Mode != PrinterMode.None)
 {
-    builder.Services.AddSingleton(new SlipRenderer());
+    // dotnet run -- --test-print --style ticket : pin one style for a test. Otherwise Printer:Style, otherwise random.
+    var styleArg = Array.IndexOf(args, "--style");
+    var style = styleArg >= 0 && styleArg + 1 < args.Length ? args[styleArg + 1] : printer.Style;
+    builder.Services.AddSingleton(new SlipRenderer(SlipStyles.Select(style)));
     builder.Services.AddSingleton(new EscPosEncoder());
 
     string? previewDirectory = string.IsNullOrWhiteSpace(printer.PreviewDirectory) ? null : printer.PreviewDirectory;

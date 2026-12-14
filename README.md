@@ -45,14 +45,25 @@ After that, each streamer who goes live produces a line in the console with thei
 
 ## Printing
 
-The slip is drawn as one 576-pixel-wide image (a small newspaper front page: headline, article text and a QR code that opens the stream), converted to ESC/POS raster commands, and sent to the printer. Configure it in the `Printer` section:
+The slip is drawn as one 576-pixel-wide image, converted to ESC/POS raster commands, and sent to the printer. Every slip shows the streamer, the game, when they went live and a QR code that opens the stream, but the look is picked at random from several styles, never the same one twice in a row:
+
+| Style | Look |
+| --- | --- |
+| `newspaper` | A front page: masthead, "GOES LIVE" headline, article text beside the QR code |
+| `ticket` | An admission ticket with a perforated, tear-off stub that carries the QR code |
+| `receipt` | A till receipt: monospaced, dashed rules, one line item, a total |
+| `boardingpass` | An airline boarding pass: AFK → TTV, flight, gate and seat, with a tear-off QR stub |
+| `fortune` | A fortune-cookie slip with a prediction and lucky numbers |
+
+Configure it in the `Printer` section:
 
 | Setting | Meaning |
 | --- | --- |
 | `Printer:Mode` | `None` (default, console only), `File` or `Spooler` |
 | `Printer:PrinterName` | `Spooler` mode: the printer's name in Windows |
 | `Printer:OutputDirectory` | `File` mode: where the `.bin` files go (default `%LOCALAPPDATA%\StreamStub\slips`) |
-| `Printer:PreviewDirectory` | Where a PNG of each slip is saved. Defaults to the output directory in `File` mode, and is off in `Spooler` mode unless set |
+| `Printer:PreviewDirectory` | Where a PNG of each slip is saved. Defaults to the output directory in `File` mode, and is off in `Spooler` mode unless set. The file name ends in the style used |
+| `Printer:Style` | Always use one style (`newspaper`, `ticket`, `receipt`, `boardingpass` or `fortune`). Empty (default) picks a random one |
 
 `Spooler` mode sends raw bytes through the Windows print spooler. Add the printer with the built-in **Generic / Text Only** driver, so Windows does not reformat the data.
 
@@ -68,6 +79,12 @@ To use a real channel, so you can scan the QR code, pass a login or a twitch.tv 
 
 ```powershell
 dotnet run -- --test-print https://www.twitch.tv/some_channel
+```
+
+To look at one particular style, add `--style`:
+
+```powershell
+dotnet run -- --test-print --style ticket
 ```
 
 In `File` mode this writes the raw printer bytes (`.bin`) and a `.png` of the slip to `%LOCALAPPDATA%\StreamStub\slips`, so you can open the picture and see exactly what would print.

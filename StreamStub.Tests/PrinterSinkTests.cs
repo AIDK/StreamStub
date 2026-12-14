@@ -31,6 +31,9 @@ public class PrinterSinkTests : IDisposable
         StartedAt = Started
     };
 
+    // One fixed style, so a test can render the same slip again and compare bytes.
+    private static SlipRenderer Renderer() => new([new NewspaperStyle(TimeZoneInfo.Utc)]);
+
     private sealed class RecordingTransport : IPrinterTransport
     {
         public List<byte[]> Written { get; } = [];
@@ -59,14 +62,14 @@ public class PrinterSinkTests : IDisposable
     [Fact]
     public async Task The_printer_sink_sends_the_encoded_slip_to_the_transport()
     {
-        var renderer = new SlipRenderer(TimeZoneInfo.Utc);
+        var renderer = Renderer();
         var encoder = new EscPosEncoder();
         var transport = new RecordingTransport();
         var sink = new PrinterSink(renderer, encoder, transport, NullLogger<PrinterSink>.Instance);
 
         await sink.NotifyAsync(Stream(), CancellationToken.None);
 
-        using var bitmap = renderer.Render(Slip.From(Stream()));
+        using var bitmap = renderer.Pick().Render(Slip.From(Stream()));
         var written = Assert.Single(transport.Written);
         Assert.Equal(encoder.Encode(bitmap), written);
     }
@@ -74,7 +77,7 @@ public class PrinterSinkTests : IDisposable
     [Fact]
     public async Task A_preview_png_of_the_printed_slip_is_saved_when_a_directory_is_set()
     {
-        var sink = new PrinterSink(new SlipRenderer(TimeZoneInfo.Utc), new EscPosEncoder(), new RecordingTransport(), NullLogger<PrinterSink>.Instance, _previews);
+        var sink = new PrinterSink(Renderer(), new EscPosEncoder(), new RecordingTransport(), NullLogger<PrinterSink>.Instance, _previews);
 
         await sink.NotifyAsync(Stream(), CancellationToken.None);
 
@@ -84,9 +87,33 @@ public class PrinterSinkTests : IDisposable
     }
 
     [Fact]
+    public async Task The_preview_file_name_says_which_style_was_printed()
+    {
+        var sink = new PrinterSink(Renderer(), new EscPosEncoder(), new RecordingTransport(), NullLogger<PrinterSink>.Instance, _previews);
+
+        await sink.NotifyAsync(Stream(), CancellationToken.None);
+
+        Assert.EndsWith("-newspaper.png", Assert.Single(Directory.GetFiles(_previews, "slip-*.png")));
+    }
+
+    [Fact]
+    public async Task Consecutive_slips_use_different_styles_when_several_are_available()
+    {
+        var renderer = new SlipRenderer(SlipStyles.All(TimeZoneInfo.Utc), new Random(7));
+        var sink = new PrinterSink(renderer, new EscPosEncoder(), new RecordingTransport(), NullLogger<PrinterSink>.Instance, _previews);
+
+        await sink.NotifyAsync(Stream(), CancellationToken.None);
+        await sink.NotifyAsync(Stream(), CancellationToken.None);
+
+        var styles = Directory.GetFiles(_previews, "slip-*.png").Select(f => Path.GetFileNameWithoutExtension(f).Split('-')[^1]).ToList();
+        Assert.Equal(2, styles.Count);
+        Assert.Equal(2, styles.Distinct().Count());
+    }
+
+    [Fact]
     public async Task No_preview_is_saved_when_no_directory_is_set()
     {
-        var sink = new PrinterSink(new SlipRenderer(TimeZoneInfo.Utc), new EscPosEncoder(), new RecordingTransport(), NullLogger<PrinterSink>.Instance);
+        var sink = new PrinterSink(Renderer(), new EscPosEncoder(), new RecordingTransport(), NullLogger<PrinterSink>.Instance);
 
         await sink.NotifyAsync(Stream(), CancellationToken.None);
 
@@ -99,7 +126,7 @@ public class PrinterSinkTests : IDisposable
         // A file where the preview directory should be makes CreateDirectory fail.
         await File.WriteAllTextAsync(_previews, "not a directory");
         var transport = new RecordingTransport();
-        var sink = new PrinterSink(new SlipRenderer(TimeZoneInfo.Utc), new EscPosEncoder(), transport, NullLogger<PrinterSink>.Instance, _previews);
+        var sink = new PrinterSink(Renderer(), new EscPosEncoder(), transport, NullLogger<PrinterSink>.Instance, _previews);
 
         await sink.NotifyAsync(Stream(), CancellationToken.None);
 
@@ -110,7 +137,7 @@ public class PrinterSinkTests : IDisposable
     public async Task Each_announcement_prints_its_own_slip()
     {
         var transport = new RecordingTransport();
-        var sink = new PrinterSink(new SlipRenderer(TimeZoneInfo.Utc), new EscPosEncoder(), transport, NullLogger<PrinterSink>.Instance);
+        var sink = new PrinterSink(Renderer(), new EscPosEncoder(), transport, NullLogger<PrinterSink>.Instance);
 
         await sink.NotifyAsync(Stream("alice", "Alice"), CancellationToken.None);
         await sink.NotifyAsync(Stream("bob", "Bob"), CancellationToken.None);
