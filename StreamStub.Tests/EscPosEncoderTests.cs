@@ -127,7 +127,7 @@ public class EscPosEncoderTests
     public void A_rendered_slip_encodes_to_576_dots_wide_and_the_expected_length()
     {
         var slip = new Slip("Some Streamer", new DateTimeOffset(2026, 3, 14, 18, 30, 0, TimeSpan.Zero), "https://twitch.tv/some_streamer", "Elden Ring");
-        using var bitmap = new SlipRenderer(TimeZoneInfo.Utc).Render(slip);
+        using var bitmap = new NewspaperStyle(TimeZoneInfo.Utc).Render(slip);
 
         var bytes = Encode(bitmap);
 

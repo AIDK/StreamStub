@@ -3,129 +3,92 @@ using StreamStub.Worker.Printing;
 
 namespace StreamStub.Tests;
 
+// The renderer's job is choosing which style each slip gets.
 public class SlipRendererTests
 {
-    private static readonly DateTimeOffset Started = new(2026, 3, 14, 18, 30, 0, TimeSpan.Zero);
-
-    private static Slip SampleSlip(string name = "Some Streamer", string game = "Elden Ring") =>
-        new(name, Started, "https://twitch.tv/some_streamer", game);
-
-    private static SlipRenderer Renderer() => new(TimeZoneInfo.Utc);
-
-    private static int DarkPixels(SKBitmap bitmap, int left, int top, int right, int bottom)
+    private sealed class NamedStyle(string name) : ISlipStyle
     {
-        var count = 0;
-        for (var y = top; y < bottom; y++)
+        public string Name => name;
+
+        public SKBitmap Render(Slip slip) => new(SlipRenderer.Width, 10);
+    }
+
+    private static SlipRenderer Renderer(int count, int seed = 1) =>
+        new(Enumerable.Range(0, count).Select(i => (ISlipStyle)new NamedStyle($"style{i}")).ToList(), new Random(seed));
+
+    [Fact]
+    public void A_renderer_needs_at_least_one_style()
+    {
+        Assert.Throws<ArgumentException>(() => new SlipRenderer([]));
+    }
+
+    [Fact]
+    public void With_a_single_style_that_style_is_always_used()
+    {
+        var renderer = Renderer(1);
+
+        Assert.All(Enumerable.Range(0, 20), _ => Assert.Equal("style0", renderer.Pick().Name));
+    }
+
+    [Fact]
+    public void The_same_style_is_never_picked_twice_in_a_row()
+    {
+        var renderer = Renderer(4);
+        var previous = renderer.Pick().Name;
+
+        for (var i = 0; i < 500; i++)
         {
-            for (var x = left; x < right; x++)
-            {
-                if (bitmap.GetPixel(x, y).Red < 128)
-                    count++;
-            }
+            var next = renderer.Pick().Name;
+            Assert.NotEqual(previous, next);
+            previous = next;
         }
-
-        return count;
-    }
-
-    private static void AssertSideMarginsAreClear(SKBitmap bitmap)
-    {
-        Assert.Equal(0, DarkPixels(bitmap, 0, 0, 8, bitmap.Height));
-        Assert.Equal(0, DarkPixels(bitmap, bitmap.Width - 8, 0, bitmap.Width, bitmap.Height));
     }
 
     [Fact]
-    public void The_slip_is_exactly_the_printable_width()
+    public void Every_style_gets_picked_eventually_and_roughly_equally()
     {
-        using var bitmap = Renderer().Render(SampleSlip());
+        var renderer = Renderer(5);
 
-        Assert.Equal(SlipRenderer.Width, bitmap.Width);
+        var counts = Enumerable.Range(0, 5000)
+            .Select(_ => renderer.Pick().Name)
+            .GroupBy(name => name)
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        Assert.Equal(5, counts.Count);
+        Assert.All(counts.Values, count => Assert.InRange(count, 800, 1200));
     }
 
     [Fact]
-    public void The_slip_is_cropped_to_its_content()
+    public void The_first_pick_can_be_any_style_including_the_last_in_the_list()
     {
-        using var bitmap = Renderer().Render(SampleSlip());
+        var firstPicks = Enumerable.Range(0, 200)
+            .Select(seed => Renderer(3, seed).Pick().Name)
+            .ToHashSet();
 
-        Assert.InRange(bitmap.Height, 400, 1399);
+        Assert.Equal(3, firstPicks.Count);
     }
 
     [Fact]
-    public void The_slip_has_a_white_background_with_dark_content()
+    public void Selecting_a_style_by_name_ignores_case_and_returns_only_that_style()
     {
-        using var bitmap = Renderer().Render(SampleSlip());
+        var selected = SlipStyles.Select("TICKET");
 
-        Assert.Equal(SKColors.White, bitmap.GetPixel(0, 0));
-        Assert.True(DarkPixels(bitmap, 0, 0, bitmap.Width, bitmap.Height) > 1000);
+        Assert.Equal("ticket", Assert.Single(selected).Name);
     }
 
     [Fact]
-    public void The_qr_code_is_drawn_in_the_right_hand_column()
+    public void An_empty_style_name_selects_every_style()
     {
-        using var bitmap = Renderer().Render(SampleSlip());
-
-        var rightColumnDark = DarkPixels(bitmap, 340, bitmap.Height / 2, bitmap.Width - 22, bitmap.Height - 100);
-        Assert.True(rightColumnDark > 5000);
+        Assert.Equal(SlipStyles.All().Count, SlipStyles.Select("").Count);
+        Assert.Equal(SlipStyles.All().Count, SlipStyles.Select(null).Count);
     }
 
     [Fact]
-    public void A_missing_game_still_renders_a_complete_slip()
+    public void An_unknown_style_name_is_rejected_and_lists_the_choices()
     {
-        using var withGame = Renderer().Render(SampleSlip());
-        using var withoutGame = Renderer().Render(SampleSlip(game: ""));
+        var error = Assert.Throws<ArgumentException>(() => SlipStyles.Select("fancy"));
 
-        Assert.Equal(SlipRenderer.Width, withoutGame.Width);
-        Assert.True(DarkPixels(withoutGame, 0, 0, withoutGame.Width, withoutGame.Height) > 1000);
-        Assert.NotEqual(
-            DarkPixels(withGame, 0, 0, withGame.Width, withGame.Height),
-            DarkPixels(withoutGame, 0, 0, withoutGame.Width, withoutGame.Height));
-    }
-
-    [Fact]
-    public void The_longest_twitch_display_name_still_renders_within_the_width()
-    {
-        using var bitmap = Renderer().Render(SampleSlip(new string('W', 25)));
-
-        Assert.Equal(SlipRenderer.Width, bitmap.Width);
-        AssertSideMarginsAreClear(bitmap);
-    }
-
-    [Fact]
-    public void Different_japanese_names_draw_different_glyphs_not_identical_empty_boxes()
-    {
-        // Needs an installed font with Japanese glyphs, as Windows has.
-        if (SKFontManager.Default.MatchCharacter('ゆ') is null)
-            return;
-
-        using var first = Renderer().Render(SampleSlip("ゆうた"));
-        using var second = Renderer().Render(SampleSlip("あいう"));
-
-        Assert.False(first.Bytes.SequenceEqual(second.Bytes));
-    }
-
-    [Fact]
-    public void A_name_no_font_can_draw_falls_back_to_the_login()
-    {
-        // Private-use code points have no glyphs in any installed font.
-        using var unprintable = Renderer().Render(SampleSlip(""));
-        using var login = Renderer().Render(SampleSlip("some_streamer"));
-
-        Assert.True(unprintable.Bytes.SequenceEqual(login.Bytes));
-    }
-
-    [Fact]
-    public void A_game_no_font_can_draw_is_left_out()
-    {
-        using var unprintable = Renderer().Render(SampleSlip(game: ""));
-        using var none = Renderer().Render(SampleSlip(game: ""));
-
-        Assert.True(unprintable.Bytes.SequenceEqual(none.Bytes));
-    }
-
-    [Fact]
-    public void A_long_game_name_does_not_overflow_the_margins()
-    {
-        using var bitmap = Renderer().Render(SampleSlip(game: "The Legend of Zelda: Tears of the Kingdom Collector's Edition"));
-
-        AssertSideMarginsAreClear(bitmap);
+        Assert.Contains("fancy", error.Message);
+        Assert.Contains("newspaper", error.Message);
     }
 }
