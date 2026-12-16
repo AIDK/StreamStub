@@ -60,7 +60,7 @@ if (printer.Mode != PrinterMode.None)
     else
     {
         var directory = string.IsNullOrWhiteSpace(printer.OutputDirectory)
-            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StreamStub", "slips")
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StreamStub", "slips", $"{DateTime.UtcNow.ToLocalTime():yyyyMMdd}")
             : printer.OutputDirectory;
 
         previewDirectory ??= directory;
