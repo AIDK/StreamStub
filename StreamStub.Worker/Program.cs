@@ -119,6 +119,7 @@ if (testPrint >= 0)
     return;
 }
 
+Console.WriteLine("Running...");
 host.Run();
 
 static LiveStream SampleStream(string login, string name, string game) => new()
