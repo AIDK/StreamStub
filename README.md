@@ -74,11 +74,13 @@ Configure it in the `Printer` section:
 
 | Setting | Meaning |
 | --- | --- |
-| `Printer:Mode` | `None` (default, console only), `File` or `Spooler` |
-| `Printer:PrinterName` | `Spooler` mode: the printer's name in Windows |
+| `Printer:Mode` | `Spooler` (default), `File` or `None` (console only) |
+| `Printer:PrinterName` | `Spooler` mode: the printer's name in Windows (default `ZA-S300M`) |
 | `Printer:OutputDirectory` | `File` mode: where the `.bin` files go (default `%LOCALAPPDATA%\StreamStub\slips`) |
 | `Printer:PreviewDirectory` | Where a PNG of each slip is saved. Defaults to the output directory in `File` mode, and is off in `Spooler` mode unless set. The file name ends in the style used |
 | `Printer:Style` | Always use one style (`newspaper`, `ticket`, `receipt`, `boardingpass` or `fortune`). Empty (default) picks a random one |
+
+The defaults in `appsettings.json` match the author's printer. Set `Printer:PrinterName` to your own printer's Windows name, or set `Printer:Mode` to `None` if you have no printer. `Spooler` mode needs Windows.
 
 `Spooler` mode sends raw bytes through the Windows print spooler. Add the printer with the built-in **Generic / Text Only** driver, so Windows does not reformat the data.
 
@@ -104,9 +106,19 @@ dotnet run -- --test-print --style ticket
 
 In `File` mode this writes the raw printer bytes (`.bin`) and a `.png` of the slip to `%LOCALAPPDATA%\StreamStub\slips`, so you can open the picture and see exactly what would print.
 
+## Publishing a standalone copy
+
+On Windows, `.\publish.cmd` builds a self-contained copy in `publish\`, which runs without the .NET SDK. The published program does not read user-secrets by default, so put the Client ID in `StreamStub.Worker\appsettings.Production.json` before publishing:
+
+```json
+{ "Twitch": { "ClientId": "<your client id>" } }
+```
+
+Git ignores that file, but it is copied into `publish\`, so delete it there before giving the copy to someone else.
+
 ## Where things are stored
 
-- **Client ID:** your user-secrets store. It is never written to the repository.
+- **Client ID:** your user-secrets store, or `appsettings.Production.json` for a published copy. It is never written to the repository.
 - **Login token:** `%LOCALAPPDATA%\StreamStub\token.json`. It is stored as plain JSON and grants read access to your follow list. Keep it private. Deleting the file makes StreamStub ask you to log in again.
 
 ## Tests
