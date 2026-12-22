@@ -483,3 +483,5 @@ $RECYCLE.BIN/
 
 
 **/appsettings.Production.json
+# Manufacturer printer utility (third-party binaries; Printer.ini holds the LAN IP)
+printer_utility/

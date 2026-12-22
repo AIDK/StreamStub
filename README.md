@@ -75,7 +75,7 @@ Configure it in the `Printer` section:
 | Setting | Meaning |
 | --- | --- |
 | `Printer:Mode` | `Spooler` (default), `File` or `None` (console only) |
-| `Printer:PrinterName` | `Spooler` mode: the printer's name in Windows (default `ZA-S300M`) |
+| `Printer:PrinterName` | `Spooler` mode: the printer's name in Windows (default `ZA-S300M (LAN)`) |
 | `Printer:OutputDirectory` | `File` mode: where the `.bin` files go (default `%LOCALAPPDATA%\StreamStub\slips`) |
 | `Printer:PreviewDirectory` | Where a PNG of each slip is saved. Defaults to the output directory in `File` mode, and is off in `Spooler` mode unless set. The file name ends in the style used |
 | `Printer:Style` | Always use one style (`newspaper`, `ticket`, `receipt`, `boardingpass` or `fortune`). Empty (default) picks a random one |
@@ -83,6 +83,15 @@ Configure it in the `Printer` section:
 The defaults in `appsettings.json` match the author's printer. Set `Printer:PrinterName` to your own printer's Windows name, or set `Printer:Mode` to `None` if you have no printer. `Spooler` mode needs Windows.
 
 `Spooler` mode sends raw bytes through the Windows print spooler. Add the printer with the built-in **Generic / Text Only** driver, so Windows does not reformat the data.
+
+### Using a LAN (network) printer
+
+If your printer connects over the network instead of USB:
+
+1. Set the printer's IP address with the manufacturer's utility (keep that utility out of the repo; its `Printer.ini` holds your IP).
+2. In Windows, add a printer on a standard TCP/IP port at that IP address, using the **Generic / Text Only** driver.
+3. Give the printer a name you will recognise, such as `ZA-S300M (LAN)`.
+4. Put that exact Windows printer name in `Printer:PrinterName` in `appsettings.json`.
 
 Try it without waiting for a streamer to go live:
 
