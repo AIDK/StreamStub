@@ -1,4 +1,5 @@
 using System.Text.Json;
+using StreamStub.Worker.Notifications;
 
 namespace StreamStub.Worker.Web;
 
@@ -12,6 +13,40 @@ public static class StatusEndpoints
         app.MapGet("/api/status", (StatusStore store) => store.Snapshot());
         app.MapGet("/api/events", (StatusStore store) => store.Snapshot().Events);
         app.MapGet("/api/stream", StreamAsync);
+        app.MapPost("/api/print/{userId}", (HttpContext context, string userId, StatusStore store, IServiceProvider services, ILogger<StatusStore> logger, CancellationToken ct) =>
+            // A custom header forces a CORS preflight, so another website cannot make the browser print slips for you.
+            context.Request.Headers["X-StreamStub"] != "print"
+                ? Task.FromResult(Results.Text("Forbidden.", statusCode: StatusCodes.Status403Forbidden))
+                : PrintSlipAsync(userId, store, services.GetService<PrinterSink>(), logger, ct));
+    }
+
+    // Prints one slip for a channel that is live right now. Goes straight to the printer, not through the other sinks,
+    // because a manual print is not a go-live announcement: no console line, no feed event, no announced-slips count.
+    public static async Task<IResult> PrintSlipAsync(string userId, StatusStore store, INotificationSink? printer, ILogger logger, CancellationToken ct)
+    {
+        if (printer is null)
+            return Results.Text("No printer configured.", statusCode: StatusCodes.Status409Conflict);
+
+        var stream = store.GetLive(userId);
+        if (stream is null)
+            return Results.Text("That channel is not live.", statusCode: StatusCodes.Status404NotFound);
+
+        try
+        {
+            await printer.NotifyAsync(stream, ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Manual print for {Streamer} failed", stream.UserName);
+            return Results.Text("Printing failed. Check the printer.", statusCode: StatusCodes.Status500InternalServerError);
+        }
+
+        store.RecordManualSlip(userId, DateTimeOffset.UtcNow);
+        return Results.NoContent();
     }
 
     // Server-Sent Events: a full snapshot straight away, then again on every change and at least every 15s.

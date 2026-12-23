@@ -20,6 +20,7 @@ While StreamStub runs it serves a live status page at <http://127.0.0.1:5080/>. 
 
 - **Port:** set `Web:Port` in `appsettings.json` (or the `Web__Port` environment variable). The default is 5080.
 - **Local only:** it listens on `127.0.0.1`, so other computers on your network cannot open it. There is no login, so do not expose it further.
+- **Print slip button:** each live card has a button that prints a slip for that channel on demand (`POST /api/print/{userId}`). It is disabled with a tooltip when no printer is configured. In `File` mode it saves the slip file instead of printing. A manual print updates the card's last-slip time but is not counted as an announcement and adds nothing to the go-live log.
 - **Data:** `GET /api/status` (a snapshot), `GET /api/events` (the recent go-live log) and `GET /api/stream` (Server-Sent Events, which the page uses). The followed-channel list and avatars refresh every 10 minutes.
 
 ## Requirements
