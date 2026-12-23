@@ -188,4 +188,18 @@ public class TwitchApiClientTests
         Assert.Empty(streams);
         Assert.Single(handler.Uris);
     }
+
+    [Fact]
+    public async Task Users_are_requested_in_batches_of_100_without_duplicates()
+    {
+        const string Empty = """{ "data": [] }""";
+        var handler = new FakeHandler(HttpStatusCode.OK, Empty, Empty);
+        var ids = Enumerable.Range(1, 120).Select(i => i.ToString()).Append("1");
+
+        await CreateClient(handler).GetUsersAsync(ids, CancellationToken.None);
+
+        Assert.Equal(2, handler.Uris.Count);
+        Assert.Equal(100, handler.Uris[0].Query.Split('&').Length);
+        Assert.Equal(20, handler.Uris[1].Query.Split('&').Length);
+    }
 }

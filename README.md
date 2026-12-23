@@ -10,9 +10,17 @@ StreamStub watches the Twitch streamers you follow and prints a "stub" when one 
 - The first poll after startup is a silent baseline, so streams that are already live are not announced.
 - A stream is announced when its stream id is new and the streamer has not been seen live in the last 30 minutes. This stops a dropped connection or a restarted stream from producing a second slip.
 - A failed poll (network error, timeout, Twitch outage) is logged and skipped. It never changes the tracked state, so an outage cannot cause a flood of repeat announcements.
-- Announcements go through an `INotificationSink`. Today the only sink is `ConsoleSink`. A printer will be another sink, and nothing else needs to change.
+- Announcements go through an `INotificationSink`. The sinks are `ConsoleSink`, `PrinterSink` and `WebFeedSink` (which feeds the status page).
 
 Authentication uses Twitch's device-code flow with a public client, so there is no client secret. The access token is refreshed automatically, and you only log in again if the refresh token stops working.
+
+## Status page
+
+While StreamStub runs it serves a live status page at <http://127.0.0.1:5080/>. It shows whether the service is listening or having trouble reaching Twitch, when it last checked, who you follow that is live right now (viewers, game, whether a slip was printed), the offline channels dimmed, and a log of go-lives that updates the moment one happens. The console keeps printing as before.
+
+- **Port:** set `Web:Port` in `appsettings.json` (or the `Web__Port` environment variable). The default is 5080.
+- **Local only:** it listens on `127.0.0.1`, so other computers on your network cannot open it. There is no login, so do not expose it further.
+- **Data:** `GET /api/status` (a snapshot), `GET /api/events` (the recent go-live log) and `GET /api/stream` (Server-Sent Events, which the page uses). The followed-channel list and avatars refresh every 10 minutes.
 
 ## Requirements
 
@@ -136,7 +144,7 @@ Git ignores that file, but it is copied into `publish\`, so delete it there befo
 dotnet test
 ```
 
-The tests cover the live-state logic (baseline, cooldown, outages), the Twitch API client (paging, de-duplication, headers), token handling and the poller's error handling. They use fake HTTP handlers, so no network or Twitch account is needed.
+The tests cover the live-state logic (baseline, cooldown, outages), the Twitch API client (paging, de-duplication, headers), token handling, the status store behind the web page and the poller's error handling. They use fake HTTP handlers, so no network or Twitch account is needed.
 
 ## Project layout
 
@@ -147,6 +155,7 @@ The tests cover the live-state logic (baseline, cooldown, outages), the Twitch A
 | `StreamStub.Worker/Tracking` | `LiveStateTracker`, which decides which streams to announce |
 | `StreamStub.Worker/Notifications` | `INotificationSink`, `ConsoleSink`, `PrinterSink` and `CompositeSink` |
 | `StreamStub.Worker/Printing` | Slip model and renderer, ESC/POS encoder, file and spooler transports |
+| `StreamStub.Worker/Web` | `StatusStore`, the status endpoints and the followed-channels refresher behind the page (served from `wwwroot`) |
 | `StreamStub.Worker/Worker.cs` | The polling loop that ties these together |
 | `StreamStub.Tests` | xUnit tests |
 

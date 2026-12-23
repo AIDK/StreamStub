@@ -1,6 +1,7 @@
 using StreamStub.Worker.Notifications;
 using StreamStub.Worker.Tracking;
 using StreamStub.Worker.TwitchApi;
+using StreamStub.Worker.Web;
 
 namespace StreamStub.Worker;
 
@@ -8,13 +9,14 @@ public class Worker(
     ILogger<Worker> logger,
     INotificationSink sink,
     TwitchApiClient client,
-    LiveStateTracker tracker) : BackgroundService
+    LiveStateTracker tracker,
+    StatusStore status) : BackgroundService
 {
     private string? _userId;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(60));
+        using var timer = new PeriodicTimer(status.PollInterval);
 
         do
         {
@@ -36,10 +38,14 @@ public class Worker(
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             logger.LogWarning(ex, "Poll failed, will retry next tick");
+            status.RecordPollFailure(DateTimeOffset.UtcNow, ex.Message);
             return;
         }
 
-        var announced = tracker.Update(streams, DateTimeOffset.UtcNow);
+        var now = DateTimeOffset.UtcNow;
+        status.RecordPollSuccess(now, streams);
+
+        var announced = tracker.Update(streams, now);
         foreach (var stream in announced)
         {
             try

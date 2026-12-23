@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamStub</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#0f1117;color:#e8e8ef;-webkit-font-smoothing:antialiased;min-height:100vh}
+nav{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:1px solid #1f2230}
+.brand{font-weight:700;display:flex;gap:10px;align-items:center}
+.brand b{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#a855f7,#ec4899);font-size:14px}
+.stat{display:flex;gap:8px;align-items:center;padding:6px 12px;border-radius:999px;background:#ffffff0a;font-size:13px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c,#4ade80);animation:ping 2s infinite}
+.dot.err{--c:#f87171}.dot.wait{--c:#fbbf24}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c,#4ade80) 60%,transparent)}70%,100%{box-shadow:0 0 0 9px transparent}}
+@keyframes slidein{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:none}}
+.new{animation:slidein .5s ease both}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 28px 60px}
+.banner{background:#7f1d1d33;border:1px solid #b91c1c;color:#fecaca;border-radius:12px;padding:12px 16px;font-size:14px;margin-bottom:18px;display:flex;gap:10px}
+.banner.wait{background:#78350f33;border-color:#b45309;color:#fde68a}
+.banner span{word-break:break-word}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+.tile{background:#171a24;border:1px solid #232738;border-radius:16px;padding:16px 18px;min-width:0}
+.tile .k{font-size:12px;color:#8a8fa6}
+.tile .v{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v.sm{font-size:20px;padding-top:6px}
+.tile .d{font-size:12px;color:#4ade80;margin-top:2px}
+.tile .d.err{color:#f87171}.tile .d.wait{color:#fbbf24}.tile .d.mute{color:#8a8fa6}
+h2{font-size:15px;margin:6px 0 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h2 span{font-size:12px;font-weight:400;color:#8a8fa6}
+.tools{display:flex;gap:10px;align-items:center}
+.tools input[type=search]{background:#171a24;border:1px solid #232738;color:#e8e8ef;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;width:200px}
+.tools input[type=search]:focus{outline:none;border-color:#a855f7}
+.tools label{font-size:12px;font-weight:400;color:#8a8fa6;display:flex;gap:6px;align-items:center;cursor:pointer}
+section{margin-bottom:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.sc{position:relative;background:#171a24;border:1px solid #232738;border-radius:18px;padding:14px;overflow:hidden;transition:.2s;color:inherit;text-decoration:none;display:block}
+.sc:hover{border-color:#3a4060}
+.sc.hot{border-color:#a855f7;box-shadow:0 0 0 1px #a855f7,0 10px 40px #a855f733}
+.thumb{height:110px;border-radius:12px;display:grid;place-items:center;font-size:30px;font-weight:700;color:#ffffffcc;margin-bottom:12px;overflow:hidden}
+.thumb img{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 4px 18px #0008}
+.row{gap:8px;display:flex;justify-content:space-between;align-items:center}
+.row>div{min-width:0}
+.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm{font-size:12.5px;color:#8a8fa6;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;letter-spacing:.04em;flex:none}
+.tag.live{background:#e11d48;color:#fff}
+.vw{font-size:12px;color:#c4c8dc;margin-top:8px}
+.pr{margin-top:10px;font-size:11.5px;color:#8a8fa6;border-top:1px dashed #2b3045;padding-top:8px}
+.pr.ok{color:#4ade80}
+.mini{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:#14161f;border:1px solid #1f2230;opacity:.6;color:inherit;text-decoration:none;min-width:0}
+.mini:hover{opacity:.9}
+.mini .av{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700;color:#ffffffcc;overflow:hidden}
+.mini .av img{width:100%;height:100%;object-fit:cover;filter:grayscale(.7)}
+.mini .m{min-width:0}.mini .g{font-size:11.5px;color:#8a8fa6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.log{background:#0c0e14;border:1px solid #1f2230;border-radius:14px;padding:8px 6px;font-family:"JetBrains Mono",Consolas,ui-monospace,monospace;font-size:12.5px}
+.ln{display:flex;gap:12px;padding:6px 10px;border-radius:8px;line-height:1.5}
+.ln:hover{background:#ffffff08}
+.ln .t{color:#5d637c;flex:none;width:44px}
+.ln .who{color:#d2a8ff;font-weight:600}
+.ln .w{min-width:0;word-break:break-word}
+.ln .dim{color:#8a8fa6}
+.empty{color:#8a8fa6;font-size:13.5px;padding:26px;text-align:center;border:1px dashed #2b3045;border-radius:14px}
+@media(max-width:820px){.tiles{grid-template-columns:repeat(2,1fr)}nav,.wrap{padding-left:16px;padding-right:16px}.tools input[type=search]{width:130px}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand"><b>🎟</b>StreamStub</div>
+  <div class="stat" id="pill"><span class="dot wait"></span>Connecting…</div>
+</nav>
+<div class="wrap" id="app"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const COLS = ['#8b5cf6','#ec4899','#f59e0b','#10b981','#3b82f6','#ef4444','#14b8a6','#a855f7'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const grad = login => { const i = hash(login); return `linear-gradient(135deg,${COLS[i % 8]},${COLS[(i + 3) % 8]})`; };
+const initials = n => esc([...n].slice(0, 2).join('').toUpperCase());
+const hhmm = iso => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const safeImg = u => (typeof u === 'string' && u.startsWith('https://')) ? esc(u) : null;
+
+function ago(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  if (s < 60) return s + 's';
+  const m = Math.floor(s / 60);
+  if (m < 60) return m + 'm';
+  const h = Math.floor(m / 60);
+  return h < 24 ? h + 'h ' + (m % 60) + 'm' : Math.floor(h / 24) + 'd ' + (h % 24) + 'h';
+}
+const since = iso => ago(Date.now() - new Date(iso).getTime());
+
+let snap = null;          // latest snapshot from the server
+let connected = false;
+let prevLive = null;      // logins live in the previous render, to animate only new arrivals
+let filter = '';
+let liveOnly = false;
+
+function avatar(c, cls) {
+  const img = safeImg(c.avatarUrl);
+  return img ? `<img src="${img}" alt="" loading="lazy" referrerpolicy="no-referrer">` : initials(c.name);
+}
+
+function liveCard(c, fresh) {
+  const url = 'https://twitch.tv/' + encodeURIComponent(c.login);
+  const slip = c.lastSlipAt
+    ? `<div class="pr ok">${snap.printerEnabled ? '🧾 Slip printed' : '🔔 Announced'} ${hhmm(c.lastSlipAt)}</div>`
+    : `<div class="pr">Live for <span data-since="${esc(c.startedAt)}">${since(c.startedAt)}</span></div>`;
+  return `<a class="sc hot ${fresh ? 'new' : ''}" href="${url}" target="_blank" rel="noopener">
+    <div class="thumb" style="background:${grad(c.login)}">${avatar(c)}</div>
+    <div class="row"><div><div class="nm">${esc(c.name)}</div><div class="gm">${esc(c.game || '')}${c.title ? ' · ' + esc(c.title) : ''}</div></div><span class="tag live">LIVE</span></div>
+    <div class="vw">👁 ${Number(c.viewers).toLocaleString()} viewers</div>${slip}</a>`;
+}
+
+function miniCard(c) {
+  const url = 'https://twitch.tv/' + encodeURIComponent(c.login);
+  return `<a class="mini" href="${url}" target="_blank" rel="noopener"><div class="av" style="background:${grad(c.login)}">${avatar(c)}</div>
+    <div class="m"><div class="nm">${esc(c.name)}</div><div class="g">${c.lastSlipAt ? 'Last slip ' + hhmm(c.lastSlipAt) : 'Offline'}</div></div></a>`;
+}
+
+function render() {
+  const s = snap;
+  if (!s) return;
+
+  const live = s.channels.filter(c => c.live);
+  const q = filter.trim().toLowerCase();
+  const match = c => !q || c.name.toLowerCase().includes(q) || c.login.toLowerCase().includes(q);
+  const liveShown = live.filter(match);
+  const offShown = liveOnly ? [] : s.channels.filter(c => !c.live && match(c));
+  const freshSet = new Set(live.map(c => c.login));
+  const isFresh = c => prevLive !== null && !prevLive.has(c.login);
+
+  const st = !connected ? 'lost' : s.state;
+  const pill = {
+    starting: ['wait', 'Starting…'], online: ['', 'Listening'], error: ['err', 'Twitch unreachable'], lost: ['err', 'StreamStub not responding'],
+  }[st];
+  $('#pill').innerHTML = `<span class="dot ${pill[0]}"></span>${pill[1]}`;
+
+  let banner = '';
+  if (st === 'lost') banner = `<div class="banner"><span>⚠ <b>Lost contact with the StreamStub service.</b> This page will reconnect by itself when it is running again.</span></div>`;
+  else if (st === 'error') banner = `<div class="banner"><span>⚠ <b>The last ${s.consecutiveFailures} check${s.consecutiveFailures > 1 ? 's' : ''} failed.</b> ${esc(s.lastError || '')} StreamStub keeps retrying every ${s.pollIntervalSeconds}s; go-lives are not detected until it recovers.</span></div>`;
+  else if (st === 'starting') banner = `<div class="banner wait"><span>⏳ Waiting for the first check. If this is the first run, the Twitch login code is in the console window.</span></div>`;
+
+  const statusTile = {
+    starting: ['Starting', 'wait', 'waiting for first check'],
+    online: ['Online', '', `<span data-last="${esc(s.lastPollAt)}">last check ${since(s.lastPollAt)} ago</span>`],
+    error: ['Retrying', 'err', `${s.consecutiveFailures} failed check${s.consecutiveFailures > 1 ? 's' : ''}`],
+    lost: ['Offline', 'err', 'service not responding'],
+  }[st];
+
+  const events = s.events.length
+    ? s.events.map((e, i) => `<div class="ln ${i === 0 && isFreshEvent(e) ? 'new' : ''}"><span class="t">${hhmm(e.at)}</span><span class="w"><span class="who">${esc(e.name)}</span> went live <span class="dim">— ${esc(e.game)} · ${esc(e.title)} · ${Number(e.viewers).toLocaleString()} viewers</span></span></div>`).join('')
+    : `<div class="empty">No go-lives yet. Streamers who go live while StreamStub is running will show up here.</div>`;
+
+  const grid = liveShown.length
+    ? `<div class="cards">${liveShown.map(c => liveCard(c, isFresh(c))).join('')}</div>`
+    : `<div class="empty">${live.length ? 'No live channel matches your search.' : s.state === 'starting' ? 'Checking who is live…' : 'Nobody you follow is live right now. Listening…'}</div>`;
+
+  const offline = offShown.length
+    ? `<section><h2>Offline <span>${offShown.length} channel${offShown.length > 1 ? 's' : ''}</span></h2><div class="minis">${offShown.map(miniCard).join('')}</div></section>`
+    : '';
+
+  // Keep the search box (and its focus) out of the re-render.
+  const keep = document.activeElement && document.activeElement.id === 'q';
+  const pos = keep ? document.activeElement.selectionStart : 0;
+
+  $('#app').innerHTML = `${banner}
+  <div class="tiles">
+    <div class="tile"><div class="k">Status</div><div class="v">${statusTile[0]}</div><div class="d ${statusTile[1]}">${statusTile[2]}</div></div>
+    <div class="tile"><div class="k">Live now</div><div class="v">${s.liveCount}</div><div class="d mute">${s.followedLoaded ? 'of ' + s.followedCount + ' followed' : 'loading follow list…'}</div></div>
+    <div class="tile"><div class="k">${s.printerEnabled ? 'Slips printed' : 'Go-lives announced'}</div><div class="v">${s.slipsAnnounced}</div><div class="d mute">since StreamStub started</div></div>
+    <div class="tile"><div class="k">Printer</div><div class="v sm">${s.printerEnabled ? esc(s.printerName || 'File preview') : 'Off'}</div><div class="d mute">checks every ${s.pollIntervalSeconds}s</div></div>
+  </div>
+  <section><h2>Live now
+    <div class="tools"><input type="search" id="q" placeholder="Search channels" value="${esc(filter)}"><label><input type="checkbox" id="lo" ${liveOnly ? 'checked' : ''}> Live only</label></div></h2>
+    ${grid}</section>
+  ${offline}
+  <section><h2>Go-live log <span>newest first</span></h2><div class="log">${events}</div></section>`;
+
+  $('#q').oninput = e => { filter = e.target.value; render(); };
+  $('#lo').onchange = e => { liveOnly = e.target.checked; render(); };
+  if (keep) { const q2 = $('#q'); q2.focus(); q2.setSelectionRange(pos, pos); }
+
+  prevLive = freshSet;
+}
+
+// The newest log line animates only when it arrived since the last render.
+let lastEventAt = null;
+function isFreshEvent(e) {
+  const fresh = lastEventAt !== null && e.at !== lastEventAt;
+  lastEventAt = e.at;
+  return fresh;
+}
+
+// Clocks tick locally between snapshots, without re-rendering (and re-animating) the page.
+setInterval(() => {
+  document.querySelectorAll('[data-since]').forEach(el => el.textContent = since(el.dataset.since));
+  document.querySelectorAll('[data-last]').forEach(el => el.textContent = 'last check ' + since(el.dataset.last) + ' ago');
+}, 1000);
+
+function connect() {
+  const es = new EventSource('/api/stream');
+  es.addEventListener('status', ev => { connected = true; snap = JSON.parse(ev.data); render(); });
+  // EventSource retries by itself; just say so while it is down.
+  es.onerror = () => { connected = false; snap ? render() : $('#pill').innerHTML = '<span class="dot err"></span>StreamStub not responding'; };
+}
+connect();
+</script>
+</body>
+</html>
