@@ -19,6 +19,28 @@ public sealed class TwitchApiClient(HttpClient client, IAccessTokenProvider toke
             ?? throw new InvalidOperationException("Twitch returned no user for this token");
     }
 
+    // Profile details for any number of ids; Twitch takes at most 100 per request. Unknown ids are simply missing.
+    public async Task<IReadOnlyList<TwitchUser>> GetUsersAsync(IEnumerable<string> ids, CancellationToken ct)
+    {
+        var users = new List<TwitchUser>();
+
+        foreach (var batch in ids.Distinct().Chunk(100))
+        {
+            var url = "users?" + string.Join("&", batch.Select(id => $"id={Uri.EscapeDataString(id)}"));
+
+            using var request = await CreateRequestAsync(url, ct);
+            using var res = await client.SendAsync(request, ct);
+            res.EnsureSuccessStatusCode();
+
+            var data = await res.Content.ReadFromJsonAsync<UsersResponse>(ct)
+                ?? throw new InvalidOperationException("Twitch returned no users result");
+
+            users.AddRange(data.Data);
+        }
+
+        return users;
+    }
+
     public async Task<IReadOnlyList<FollowedChannel>> GetFollowedChannelsAsync(string userId, CancellationToken ct)
     {
         var channels = new List<FollowedChannel>();

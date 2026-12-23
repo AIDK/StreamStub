@@ -4,9 +4,22 @@ using StreamStub.Worker.Printing;
 using StreamStub.Worker.Tracking;
 using StreamStub.Worker.TwitchApi;
 using StreamStub.Worker.TwitchAuth;
+using StreamStub.Worker.Web;
 
-var builder = Host.CreateApplicationBuilder(args);
+// A published copy carries its web page next to the exe; under dotnet run the project folder's wwwroot is found as usual.
+var publishedWebRoot = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    WebRootPath = Directory.Exists(publishedWebRoot) ? publishedWebRoot : null,
+});
+
+// The page has no login, so it only listens on this computer.
+var webPort = builder.Configuration.GetValue("Web:Port", 5080);
+builder.WebHost.UseUrls($"http://127.0.0.1:{webPort}");
+
 builder.Services.AddHostedService<Worker>();
+builder.Services.AddHostedService<ChannelsRefresher>();
 
 builder.Services.Configure<TwitchOptions>(
     builder.Configuration.GetSection(TwitchOptions.SectionName));
@@ -30,12 +43,21 @@ builder.Services.AddSingleton(new LiveStateTracker(TimeSpan.FromMinutes(30)));
 
 var printer = builder.Configuration.GetSection(PrinterOptions.SectionName).Get<PrinterOptions>() ?? new PrinterOptions();
 
+builder.Services.AddSingleton(new StatusStore(
+    TimeSpan.FromSeconds(60),
+    printer.Mode != PrinterMode.None,
+    printer.Mode == PrinterMode.Spooler ? printer.PrinterName : null));
+
 builder.Services.AddSingleton<ConsoleSink>();
+builder.Services.AddSingleton<WebFeedSink>();
 builder.Services.AddSingleton<INotificationSink>(sp =>
 {
     var sinks = new List<INotificationSink> { sp.GetRequiredService<ConsoleSink>() };
     if (printer.Mode != PrinterMode.None)
         sinks.Add(sp.GetRequiredService<PrinterSink>());
+
+    // Last, so a printer failure is logged but never keeps the page from showing the go-live.
+    sinks.Add(sp.GetRequiredService<WebFeedSink>());
 
     return new CompositeSink(sinks, sp.GetRequiredService<ILogger<CompositeSink>>());
 });
@@ -76,6 +98,9 @@ if (printer.Mode != PrinterMode.None)
 }
 
 var host = builder.Build();
+host.UseDefaultFiles();
+host.UseStaticFiles();
+host.MapStatusEndpoints();
 
 // dotnet run -- --test-print [twitch link or login] : send one slip through the configured sinks and exit.
 // With a channel, a live channel's real details are used, so the QR code can be scanned.
@@ -119,7 +144,7 @@ if (testPrint >= 0)
     return;
 }
 
-Console.WriteLine("Running...");
+Console.WriteLine($"Running... open http://127.0.0.1:{webPort}/ to see the status page.");
 host.Run();
 
 static LiveStream SampleStream(string login, string name, string game) => new()

@@ -6,6 +6,7 @@ using StreamStub.Worker.Notifications;
 using StreamStub.Worker.Tracking;
 using StreamStub.Worker.TwitchApi;
 using StreamStub.Worker.TwitchAuth;
+using StreamStub.Worker.Web;
 
 namespace StreamStub.Tests;
 
@@ -52,7 +53,12 @@ public class WorkerTests
 
     private static Func<HttpResponseMessage> Throws(Exception ex) => () => throw ex;
 
-    private static StreamStub.Worker.Worker CreateWorker(RecordingSink sink, params Func<HttpResponseMessage>[] steps)
+    private static StreamStub.Worker.Worker CreateWorker(RecordingSink sink, params Func<HttpResponseMessage>[] steps) =>
+        CreateWorker(sink, NewStatus(), steps);
+
+    private static StatusStore NewStatus() => new(TimeSpan.FromSeconds(60), true, "P");
+
+    private static StreamStub.Worker.Worker CreateWorker(RecordingSink sink, StatusStore status, params Func<HttpResponseMessage>[] steps)
     {
         var client = new TwitchApiClient(
             new HttpClient(new ScriptedHandler(steps)) { BaseAddress = new Uri("https://api.twitch.tv/helix/") },
@@ -63,7 +69,8 @@ public class WorkerTests
             NullLogger<StreamStub.Worker.Worker>.Instance,
             sink,
             client,
-            new LiveStateTracker(TimeSpan.FromMinutes(30)));
+            new LiveStateTracker(TimeSpan.FromMinutes(30)),
+            status);
     }
 
     [Fact]
@@ -131,5 +138,36 @@ public class WorkerTests
         await worker.PollOnceAsync(CancellationToken.None);
 
         Assert.Equal(["bob"], sink.Announced);
+    }
+
+    [Fact]
+    public async Task A_successful_poll_updates_the_status_with_who_is_live()
+    {
+        var status = NewStatus();
+        var worker = CreateWorker(new RecordingSink(), status, Ok(UserJson), Ok(StreamsJson(StreamJson("10", "alice"))));
+
+        await worker.PollOnceAsync(CancellationToken.None);
+
+        var snapshot = status.Snapshot();
+        Assert.Equal("online", snapshot.State);
+        Assert.Equal(1, snapshot.LiveCount);
+        Assert.Equal("alice", snapshot.Channels.Single().Login);
+    }
+
+    [Fact]
+    public async Task A_failed_poll_puts_the_status_in_error_and_the_next_success_clears_it()
+    {
+        var status = NewStatus();
+        var worker = CreateWorker(new RecordingSink(), status,
+            Ok(UserJson), Throws(new HttpRequestException("network down")),
+            Ok(StreamsJson()));
+
+        await worker.PollOnceAsync(CancellationToken.None);
+        Assert.Equal("error", status.Snapshot().State);
+        Assert.Equal("network down", status.Snapshot().LastError);
+
+        await worker.PollOnceAsync(CancellationToken.None);
+        Assert.Equal("online", status.Snapshot().State);
+        Assert.Null(status.Snapshot().LastError);
     }
 }
