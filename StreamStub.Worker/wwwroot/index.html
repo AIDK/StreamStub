@@ -49,6 +49,10 @@ section{margin-bottom:30px}
 .vw{font-size:12px;color:#c4c8dc;margin-top:8px}
 .pr{margin-top:10px;font-size:11.5px;color:#8a8fa6;border-top:1px dashed #2b3045;padding-top:8px}
 .pr.ok{color:#4ade80}
+.pb{margin-top:10px;width:100%;font:inherit;font-size:12.5px;font-weight:600;color:#e8e8ef;background:#a855f722;border:1px solid #a855f7;border-radius:8px;padding:7px 10px;cursor:pointer}
+.pb:hover:not(:disabled){background:#a855f744}
+.pb:disabled{cursor:not-allowed;opacity:.55;border-color:#3a4060;background:transparent}
+.pb.busy{cursor:progress}.pb.done{border-color:#4ade80;color:#4ade80;background:transparent}.pb.fail{border-color:#f87171;color:#f87171;background:transparent}
 .mini{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:#14161f;border:1px solid #1f2230;opacity:.6;color:inherit;text-decoration:none;min-width:0}
 .mini:hover{opacity:.9}
 .mini .av{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700;color:#ffffffcc;overflow:hidden}
@@ -104,6 +108,34 @@ function avatar(c, cls) {
   return img ? `<img src="${img}" alt="" loading="lazy" referrerpolicy="no-referrer">` : initials(c.name);
 }
 
+// Manual slip state per channel (userId -> {state, msg}), kept outside render() because SSE snapshots rebuild the page.
+const printing = new Map();
+
+function printButton(c) {
+  if (!snap.printerEnabled) return `<button type="button" class="pb" disabled title="No printer configured">🧾 Print slip</button>`;
+  const p = printing.get(c.userId);
+  if (!p) return `<button type="button" class="pb" data-print="${esc(c.userId)}">🧾 Print slip</button>`;
+  if (p.state === 'busy') return `<button type="button" class="pb busy" disabled>Printing…</button>`;
+  if (p.state === 'done') return `<button type="button" class="pb done" disabled>✓ Printed</button>`;
+  return `<button type="button" class="pb fail" data-print="${esc(c.userId)}" title="${esc(p.msg)}">✕ Failed: ${esc(p.msg)}</button>`;
+}
+
+async function printSlip(userId) {
+  if (printing.get(userId)?.state === 'busy') return;
+  printing.set(userId, { state: 'busy' });
+  render();
+  let result;
+  try {
+    const r = await fetch('/api/print/' + encodeURIComponent(userId), { method: 'POST', headers: { 'X-StreamStub': 'print' } });
+    result = r.ok ? { state: 'done' } : { state: 'fail', msg: (await r.text().catch(() => '')) || 'HTTP ' + r.status };
+  } catch {
+    result = { state: 'fail', msg: 'service not reachable' };
+  }
+  printing.set(userId, result);
+  render();
+  setTimeout(() => { if (printing.get(userId) === result) { printing.delete(userId); render(); } }, 3000);
+}
+
 function liveCard(c, fresh) {
   const url = 'https://twitch.tv/' + encodeURIComponent(c.login);
   const slip = c.lastSlipAt
@@ -112,7 +144,7 @@ function liveCard(c, fresh) {
   return `<a class="sc hot ${fresh ? 'new' : ''}" href="${url}" target="_blank" rel="noopener">
     <div class="thumb" style="background:${grad(c.login)}">${avatar(c)}</div>
     <div class="row"><div><div class="nm">${esc(c.name)}</div><div class="gm">${esc(c.game || '')}${c.title ? ' · ' + esc(c.title) : ''}</div></div><span class="tag live">LIVE</span></div>
-    <div class="vw">👁 ${Number(c.viewers).toLocaleString()} viewers</div>${slip}</a>`;
+    <div class="vw">👁 ${Number(c.viewers).toLocaleString()} viewers</div>${slip}${printButton(c)}</a>`;
 }
 
 function miniCard(c) {
@@ -186,6 +218,15 @@ function render() {
 
   prevLive = freshSet;
 }
+
+// One delegated listener: the cards are rebuilt on every snapshot, and the whole card is a link.
+$('#app').addEventListener('click', e => {
+  const b = e.target.closest('button.pb');
+  if (!b) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (b.dataset.print && !b.disabled) printSlip(b.dataset.print);
+});
 
 // The newest log line animates only when it arrived since the last render.
 let lastEventAt = null;

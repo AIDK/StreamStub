@@ -99,6 +99,24 @@ public sealed class StatusStore(TimeSpan pollInterval, bool printerEnabled, stri
         }
     }
 
+    public LiveStream? GetLive(string userId)
+    {
+        lock (_gate)
+        {
+            return _live.GetValueOrDefault(userId);
+        }
+    }
+
+    // A slip printed by hand from the page: shows as the channel's last slip, but is not an announcement.
+    public void RecordManualSlip(string userId, DateTimeOffset now)
+    {
+        lock (_gate)
+        {
+            _lastSlip[userId] = now;
+            Bump();
+        }
+    }
+
     public void RecordAnnouncement(LiveStream stream, DateTimeOffset now)
     {
         lock (_gate)
