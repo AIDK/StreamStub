@@ -11,16 +11,25 @@ public static class SlipStyles
         new FortuneStyle(timeZone),
     ];
 
-    // The style with this name (case-insensitive), or every style when the name is empty.
+    // The Christmas styles. They join the random pick only on 25 December, but can be pinned by name any day.
+    public static IReadOnlyList<ISlipStyle> Seasonal(TimeZoneInfo? timeZone = null) =>
+    [
+        new ChristmasTreeStyle(timeZone),
+        new ChristmasCardStyle(timeZone),
+        new ChristmasGiftTagStyle(timeZone),
+    ];
+
+    // The style with this name (case-insensitive), or every everyday style when the name is empty.
     public static IReadOnlyList<ISlipStyle> Select(string? name, TimeZoneInfo? timeZone = null)
     {
         var all = All(timeZone);
         if (string.IsNullOrWhiteSpace(name))
             return all;
 
-        var match = all.FirstOrDefault(s => s.Name.Equals(name.Trim(), StringComparison.OrdinalIgnoreCase));
+        var named = all.Concat(Seasonal(timeZone)).ToList();
+        var match = named.FirstOrDefault(s => s.Name.Equals(name.Trim(), StringComparison.OrdinalIgnoreCase));
         return match is not null
             ? [match]
-            : throw new ArgumentException($"Unknown slip style '{name}'. Choose one of: {string.Join(", ", all.Select(s => s.Name))}.");
+            : throw new ArgumentException($"Unknown slip style '{name}'. Choose one of: {string.Join(", ", named.Select(s => s.Name))}.");
     }
 }

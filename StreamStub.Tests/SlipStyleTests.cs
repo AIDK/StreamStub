@@ -8,7 +8,7 @@ public class SlipStyleTests
 {
     private static readonly DateTimeOffset Started = new(2026, 3, 14, 18, 30, 0, TimeSpan.Zero);
 
-    public static TheoryData<string> StyleNames() => new(SlipStyles.All().Select(s => s.Name));
+    public static TheoryData<string> StyleNames() => new(SlipStyles.All().Concat(SlipStyles.Seasonal()).Select(s => s.Name));
 
     private static Slip SampleSlip(string name = "Some Streamer", string game = "Elden Ring") =>
         new(name, Started, "https://twitch.tv/some_streamer", game);
@@ -162,7 +162,7 @@ public class SlipStyleTests
     [Fact]
     public void Every_style_looks_different_for_the_same_slip()
     {
-        var renders = SlipStyles.All(TimeZoneInfo.Utc).Select(s => s.Render(SampleSlip())).ToList();
+        var renders = SlipStyles.All(TimeZoneInfo.Utc).Concat(SlipStyles.Seasonal(TimeZoneInfo.Utc)).Select(s => s.Render(SampleSlip())).ToList();
         try
         {
             for (var i = 0; i < renders.Count; i++)
@@ -175,6 +175,16 @@ public class SlipStyleTests
         {
             renders.ForEach(r => r.Dispose());
         }
+    }
+
+    [Fact]
+    public void There_are_three_christmas_styles_with_their_own_names()
+    {
+        var seasonal = SlipStyles.Seasonal().Select(s => s.Name).ToList();
+        var everyday = SlipStyles.All().Select(s => s.Name).ToList();
+
+        Assert.Equal(["xmas-tree", "xmas-card", "xmas-gift"], seasonal);
+        Assert.Empty(seasonal.Intersect(everyday));
     }
 
     [Fact]
@@ -192,7 +202,7 @@ public class SlipStyleTests
         var plusTwo = TimeZoneInfo.CreateCustomTimeZone("plus2", TimeSpan.FromHours(2), "plus2", "plus2");
         var slip = SampleSlip();
 
-        foreach (var name in SlipStyles.All().Select(s => s.Name))
+        foreach (var name in SlipStyles.All().Concat(SlipStyles.Seasonal()).Select(s => s.Name))
         {
             using var utc = SlipStyles.Select(name, TimeZoneInfo.Utc).Single().Render(slip);
             using var shifted = SlipStyles.Select(name, plusTwo).Single().Render(slip);

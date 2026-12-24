@@ -16,6 +16,23 @@ public class SlipRendererTests
     private static SlipRenderer Renderer(int count, int seed = 1) =>
         new(Enumerable.Range(0, count).Select(i => (ISlipStyle)new NamedStyle($"style{i}")).ToList(), new Random(seed));
 
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = now;
+
+        public override DateTimeOffset GetUtcNow() => Now.ToUniversalTime();
+
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+    }
+
+    private static FixedClock On(int month, int day, int hour = 12) => new(new DateTimeOffset(2026, month, day, hour, 0, 0, TimeSpan.Zero));
+
+    private static SlipRenderer Seasonal(FixedClock clock, int seed = 1) =>
+        new([new NamedStyle("plain0"), new NamedStyle("plain1")], new Random(seed), [new NamedStyle("xmas0"), new NamedStyle("xmas1")], clock);
+
+    private static HashSet<string> PickedNames(SlipRenderer renderer, int count = 400) =>
+        Enumerable.Range(0, count).Select(_ => renderer.Pick().Name).ToHashSet();
+
     [Fact]
     public void A_renderer_needs_at_least_one_style()
     {
@@ -90,5 +107,88 @@ public class SlipRendererTests
 
         Assert.Contains("fancy", error.Message);
         Assert.Contains("newspaper", error.Message);
+    }
+
+    [Fact]
+    public void Seasonal_styles_are_mixed_in_on_christmas_day()
+    {
+        var picked = PickedNames(Seasonal(On(12, 25)));
+
+        Assert.Equal(["plain0", "plain1", "xmas0", "xmas1"], picked.Order());
+    }
+
+    [Theory]
+    [InlineData(12, 24)]
+    [InlineData(12, 26)]
+    [InlineData(1, 25)]
+    [InlineData(6, 25)]
+    public void Seasonal_styles_are_never_picked_on_other_days(int month, int day)
+    {
+        var picked = PickedNames(Seasonal(On(month, day)));
+
+        Assert.Equal(["plain0", "plain1"], picked.Order());
+    }
+
+    [Fact]
+    public void The_date_is_checked_at_pick_time_so_a_service_running_over_midnight_follows_it()
+    {
+        var clock = On(12, 24, 23);
+        var renderer = Seasonal(clock);
+
+        Assert.DoesNotContain(PickedNames(renderer), n => n.StartsWith("xmas"));
+
+        clock.Now = new DateTimeOffset(2026, 12, 25, 0, 5, 0, TimeSpan.Zero);
+        Assert.Contains(PickedNames(renderer), n => n.StartsWith("xmas"));
+
+        clock.Now = new DateTimeOffset(2026, 12, 26, 0, 5, 0, TimeSpan.Zero);
+        Assert.DoesNotContain(PickedNames(renderer), n => n.StartsWith("xmas"));
+    }
+
+    [Fact]
+    public void The_same_style_is_still_never_picked_twice_in_a_row_across_the_christmas_boundary()
+    {
+        var clock = On(12, 24, 23);
+        var renderer = Seasonal(clock);
+        var previous = renderer.Pick().Name;
+
+        for (var i = 0; i < 500; i++)
+        {
+            if (i == 250)
+                clock.Now = new DateTimeOffset(2026, 12, 25, 1, 0, 0, TimeSpan.Zero);
+
+            var next = renderer.Pick().Name;
+            Assert.NotEqual(previous, next);
+            previous = next;
+        }
+    }
+
+    [Fact]
+    public void A_renderer_without_seasonal_styles_ignores_christmas()
+    {
+        var renderer = new SlipRenderer([new NamedStyle("plain0"), new NamedStyle("plain1")], new Random(1), clock: On(12, 25));
+
+        Assert.Equal(["plain0", "plain1"], PickedNames(renderer).Order());
+    }
+
+    [Fact]
+    public void A_pinned_style_wins_over_the_seasonal_ones_on_christmas_day()
+    {
+        var renderer = new SlipRenderer(SlipStyles.Select("ticket"), new Random(1), clock: On(12, 25));
+
+        Assert.All(Enumerable.Range(0, 50), _ => Assert.Equal("ticket", renderer.Pick().Name));
+    }
+
+    [Fact]
+    public void A_christmas_style_can_be_pinned_by_name_on_any_day()
+    {
+        var selected = SlipStyles.Select("XMAS-TREE");
+
+        Assert.Equal("xmas-tree", Assert.Single(selected).Name);
+    }
+
+    [Fact]
+    public void An_empty_style_name_does_not_select_the_christmas_styles()
+    {
+        Assert.DoesNotContain(SlipStyles.Select(""), s => s.Name.StartsWith("xmas"));
     }
 }

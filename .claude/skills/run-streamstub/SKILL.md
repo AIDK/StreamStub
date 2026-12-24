@@ -9,7 +9,7 @@ StreamStub is a .NET 10 Worker Service. It polls Twitch and sends a slip to `INo
 
 ```bash
 .claude/skills/run-streamstub/driver.sh setup        # once per container (SDK, build, Linux Skia native)
-.claude/skills/run-streamstub/driver.sh slip ticket  # one slip; styles: newspaper ticket receipt boardingpass fortune
+.claude/skills/run-streamstub/driver.sh slip ticket  # one slip; styles: newspaper ticket receipt boardingpass fortune xmas-tree xmas-card xmas-gift
 .claude/skills/run-streamstub/driver.sh all          # every style
 .claude/skills/run-streamstub/driver.sh test         # dotnet test (170 tests pass)
 .claude/skills/run-streamstub/driver.sh service      # real service for 20s (see gotchas)
