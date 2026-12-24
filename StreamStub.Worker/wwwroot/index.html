@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StreamStub</title>
+<script>
+// Christmas theme: on for 25 Dec (browser local date); ?theme=xmas forces on, ?theme=default forces off.
+(function () {
+  const t = new URLSearchParams(location.search).get('theme');
+  const d = new Date();
+  const on = t === 'xmas' || (t !== 'default' && d.getMonth() === 11 && d.getDate() === 25);
+  if (on) document.documentElement.classList.add('xmas');
+})();
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#0f1117;color:#e8e8ef;-webkit-font-smoothing:antialiased;min-height:100vh}
@@ -68,6 +77,34 @@ section{margin-bottom:30px}
 .ln .dim{color:#8a8fa6}
 .empty{color:#8a8fa6;font-size:13.5px;padding:26px;text-align:center;border:1px dashed #2b3045;border-radius:14px}
 @media(max-width:820px){.tiles{grid-template-columns:repeat(2,1fr)}nav,.wrap{padding-left:16px;padding-right:16px}.tools input[type=search]{width:130px}}
+
+/* Christmas theme: only on when <html class="xmas"> (25 Dec local date, or ?theme=xmas). */
+.xm{display:none}
+.xmas .xm{display:block}
+.xmas body{background:radial-gradient(1200px 500px at 50% -120px,#1c3a2a 0%,transparent 70%),#0d1411}
+.xmas nav{border-bottom:2px solid transparent;border-image:repeating-linear-gradient(90deg,#dc2626 0 18px,#f8fafc 18px 28px,#16a34a 28px 46px,#f8fafc 46px 56px) 1;background:#0a100d}
+.xmas .brand b{background:linear-gradient(135deg,#dc2626,#16a34a)}
+.xmas .tile{background:#13201a;border-color:#244233;border-top:3px solid #dc2626}
+.xmas .tile:nth-child(even){border-top-color:#16a34a}
+.xmas .tile .k,.xmas h2 span,.xmas .gm,.xmas .pr,.xmas .tile .d.mute{color:#9db8a8}
+.xmas .sc,.xmas .tools input[type=search]{background:#13201a;border-color:#244233}
+.xmas .sc.hot{border-color:#ef4444;box-shadow:0 0 0 1px #ef4444,0 0 28px #dc262655,0 10px 40px #16a34a44}
+.xmas .sc.hot::before{content:"❄";position:absolute;top:8px;right:12px;z-index:1;color:#fff;font-size:18px;text-shadow:0 0 8px #fff}
+.xmas .tag.live{background:#dc2626}
+.xmas .pb{background:#16a34a22;border-color:#16a34a}
+.xmas .pb:hover:not(:disabled){background:#16a34a55}
+.xmas .pb:disabled{border-color:#244233}
+.xmas .mini{background:#101a15;border-color:#244233}
+.xmas .log{background:#0a100d;border-color:#244233}
+.xmas .ln .who{color:#fca5a5}
+.xmas .empty{border-color:#2f5a42;color:#9db8a8}
+.xmas .tools input[type=search]:focus{border-color:#16a34a}
+.greet{text-align:center;padding:14px 16px 4px;font-size:clamp(20px,4vw,30px);font-weight:800;letter-spacing:.02em;color:#fecaca;text-shadow:0 0 18px #dc262688}
+.greet small{display:block;font-size:13px;font-weight:500;color:#9db8a8;text-shadow:none;margin-top:2px;letter-spacing:.2em}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+#snow i{position:absolute;top:-20px;color:#fff;opacity:.8;font-style:normal;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(calc(100vh + 40px)) translateX(var(--dx,30px))}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}.xmas .dot,.xmas .new{animation:none}}
 </style>
 </head>
 <body>
@@ -75,10 +112,29 @@ section{margin-bottom:30px}
   <div class="brand"><b>🎟</b>StreamStub</div>
   <div class="stat" id="pill"><span class="dot wait"></span>Connecting…</div>
 </nav>
+<div class="greet xm">🎄 Merry Christmas! 🎄<small>HAPPY HOLIDAYS FROM STREAMSTUB</small></div>
+<div id="snow" class="xm" aria-hidden="true"></div>
 <div class="wrap" id="app"></div>
 
 <script>
 const $ = s => document.querySelector(s);
+
+// Snowfall (Christmas theme only; hidden by CSS under prefers-reduced-motion).
+if (document.documentElement.classList.contains('xmas')) {
+  const snow = $('#snow');
+  const glyphs = ['❄', '❅', '❆'];
+  for (let i = 0; i < 36; i++) {
+    const f = document.createElement('i');
+    f.textContent = glyphs[i % 3];
+    f.style.left = (i * 100 / 36 + Math.random() * 2) + '%';
+    f.style.fontSize = (10 + Math.random() * 14) + 'px';
+    f.style.animationDuration = (9 + Math.random() * 10) + 's';
+    f.style.animationDelay = (-Math.random() * 18) + 's';
+    f.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
+    snow.appendChild(f);
+  }
+  document.querySelector('.brand b').textContent = '🎄';
+}
 const COLS = ['#8b5cf6','#ec4899','#f59e0b','#10b981','#3b82f6','#ef4444','#14b8a6','#a855f7'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
