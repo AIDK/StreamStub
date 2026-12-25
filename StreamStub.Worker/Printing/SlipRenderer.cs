@@ -3,7 +3,7 @@ using SkiaSharp;
 namespace StreamStub.Worker.Printing;
 
 // Chooses a style for each slip at random, never the same one twice in a row.
-// Seasonal styles (if any) join the pool only on 25 December, judged by the clock when the slip is picked.
+// Seasonal styles (if any) replace the everyday ones on 25 December, judged by the clock when the slip is picked.
 public sealed class SlipRenderer(IReadOnlyList<ISlipStyle> styles, Random? random = null, IReadOnlyList<ISlipStyle>? seasonal = null, TimeProvider? clock = null)
 {
     // 72 mm of print width at 203 dpi.
@@ -27,7 +27,7 @@ public sealed class SlipRenderer(IReadOnlyList<ISlipStyle> styles, Random? rando
     {
         lock (_gate)
         {
-            var pool = SeasonalStyles.Count > 0 && IsChristmas() ? [.. Styles, .. SeasonalStyles] : Styles;
+            var pool = SeasonalStyles.Count > 0 && IsChristmas() ? SeasonalStyles : Styles;
 
             var last = _last is null ? -1 : IndexOf(pool, _last);
             int index;

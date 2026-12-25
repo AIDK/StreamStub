@@ -110,11 +110,11 @@ public class SlipRendererTests
     }
 
     [Fact]
-    public void Seasonal_styles_are_mixed_in_on_christmas_day()
+    public void Only_seasonal_styles_are_picked_on_christmas_day()
     {
         var picked = PickedNames(Seasonal(On(12, 25)));
 
-        Assert.Equal(["plain0", "plain1", "xmas0", "xmas1"], picked.Order());
+        Assert.Equal(["xmas0", "xmas1"], picked.Order());
     }
 
     [Theory]
@@ -138,7 +138,7 @@ public class SlipRendererTests
         Assert.DoesNotContain(PickedNames(renderer), n => n.StartsWith("xmas"));
 
         clock.Now = new DateTimeOffset(2026, 12, 25, 0, 5, 0, TimeSpan.Zero);
-        Assert.Contains(PickedNames(renderer), n => n.StartsWith("xmas"));
+        Assert.All(PickedNames(renderer), n => Assert.StartsWith("xmas", n));
 
         clock.Now = new DateTimeOffset(2026, 12, 26, 0, 5, 0, TimeSpan.Zero);
         Assert.DoesNotContain(PickedNames(renderer), n => n.StartsWith("xmas"));

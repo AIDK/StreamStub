@@ -88,7 +88,7 @@ Configure it in the `Printer` section:
 | `Printer:OutputDirectory` | `File` mode: where the `.bin` files go (default `%LOCALAPPDATA%\StreamStub\slips`) |
 | `Printer:PreviewDirectory` | Where a PNG of each slip is saved. Defaults to the output directory in `File` mode, and is off in `Spooler` mode unless set. The file name ends in the style used |
 | `Printer:Style` | Always use one style (`newspaper`, `ticket`, `receipt`, `boardingpass` or `fortune`; the Christmas styles `xmas-tree`, `xmas-card` and `xmas-gift` can be pinned too). Empty (default) picks a random one |
-| `Printer:Seasonal` | `true` (default) mixes the three Christmas styles into the random pick on 25 December, by the computer's local date. Set `false` to keep the usual five all day |
+| `Printer:Seasonal` | `true` (default) prints only the three Christmas styles, picked at random, on 25 December, by the computer's local date. Set `false` to keep the usual five all day |
 
 The defaults in `appsettings.json` match the author's printer. Set `Printer:PrinterName` to your own printer's Windows name, or set `Printer:Mode` to `None` if you have no printer. `Spooler` mode needs Windows.
 
