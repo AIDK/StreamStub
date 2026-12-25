@@ -5,13 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StreamStub</title>
 <script>
-// Christmas theme: on for 25 Dec (browser local date); ?theme=xmas forces on, ?theme=default forces off.
-(function () {
+// Seasonal themes, by the browser's local date: Christmas on 25 Dec, New Year on 1 Jan.
+// ?theme=xmas or ?theme=newyear forces one on any day; ?theme=default forces both off.
+function themeFor(date) {
   const t = new URLSearchParams(location.search).get('theme');
-  const d = new Date();
-  const on = t === 'xmas' || (t !== 'default' && d.getMonth() === 11 && d.getDate() === 25);
-  if (on) document.documentElement.classList.add('xmas');
-})();
+  if (t === 'xmas' || t === 'newyear') return t;
+  if (t === 'default') return null;
+  if (date.getMonth() === 11 && date.getDate() === 25) return 'xmas';
+  if (date.getMonth() === 0 && date.getDate() === 1) return 'newyear';
+  return null;
+}
+// Set the class before first paint; applyTheme() below adds the decorations and keeps checking the date.
+const initialTheme = themeFor(new Date());
+if (initialTheme) document.documentElement.classList.add(initialTheme);
 </script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -105,6 +111,38 @@ section{margin-bottom:30px}
 #snow i{position:absolute;top:-20px;color:#fff;opacity:.8;font-style:normal;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(calc(100vh + 40px)) translateX(var(--dx,30px))}}
 @media(prefers-reduced-motion:reduce){#snow{display:none}.xmas .dot,.xmas .new{animation:none}}
+
+/* New Year theme: only on when <html class="newyear"> (1 Jan local date, or ?theme=newyear). */
+.ny{display:none}
+.newyear .ny{display:block}
+.newyear body{background:radial-gradient(1200px 520px at 50% -120px,#1e2a63 0%,transparent 70%),#070a18}
+.newyear nav{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,transparent,#d4a017 20%,#fde68a 50%,#d4a017 80%,transparent) 1;background:#060816}
+.newyear .brand b{background:linear-gradient(135deg,#fde68a,#b7791f)}
+.newyear .tile{background:#10152e;border-color:#2a3160;border-top:3px solid #d4a017}
+.newyear .tile .k,.newyear h2 span,.newyear .gm,.newyear .pr,.newyear .tile .d.mute{color:#a9aed0}
+.newyear .tile .v{color:#fde68a}
+.newyear .sc,.newyear .tools input[type=search]{background:#10152e;border-color:#2a3160}
+.newyear .sc.hot{border-color:#f5c451;box-shadow:0 0 0 1px #f5c451,0 0 28px #d4a01755,0 10px 40px #4f46e544}
+.newyear .sc.hot::before{content:"✦";position:absolute;top:8px;right:12px;z-index:1;color:#fde68a;font-size:18px;text-shadow:0 0 8px #f5c451}
+.newyear .tag.live{background:#f5c451;color:#1a1405}
+.newyear .pb{background:#d4a01722;border-color:#d4a017}
+.newyear .pb:hover:not(:disabled){background:#d4a01755}
+.newyear .pb:disabled{border-color:#2a3160;background:transparent}
+.newyear .mini{background:#0c1025;border-color:#2a3160}
+.newyear .log{background:#060816;border-color:#2a3160}
+.newyear .ln .who{color:#fde68a}
+.newyear .empty{border-color:#3b4480;color:#a9aed0}
+.newyear .tools input[type=search]:focus{border-color:#d4a017}
+.newyear .greet{color:#fde68a;text-shadow:0 0 18px #d4a01788}
+.newyear .greet small{color:#a9aed0}
+#party{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+#party i{position:absolute;font-style:normal}
+#party .confetti{top:-20px;width:7px;height:12px;opacity:.85;animation:confetti linear infinite}
+@keyframes confetti{to{transform:translateY(calc(100vh + 40px)) translateX(var(--dx)) rotate(var(--spin))}}
+#party .burst{width:0;height:0}
+#party .burst i{width:5px;height:5px;margin:-2.5px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);opacity:0;animation:burst 3.6s ease-out infinite;animation-delay:inherit}
+@keyframes burst{0%{transform:rotate(var(--a)) translateX(0);opacity:0}5%{opacity:1}45%{opacity:.9}70%,100%{transform:rotate(var(--a)) translateX(var(--r));opacity:0}}
+@media(prefers-reduced-motion:reduce){#party{display:none}.newyear .dot,.newyear .new{animation:none}}
 </style>
 </head>
 <body>
@@ -114,13 +152,15 @@ section{margin-bottom:30px}
 </nav>
 <div class="greet xm">🎄 Merry Christmas! 🎄<small>HAPPY HOLIDAYS FROM STREAMSTUB</small></div>
 <div id="snow" class="xm" aria-hidden="true"></div>
+<div class="greet ny">🎆 Happy New Year! 🎆<small id="ny-sub"></small></div>
+<div id="party" class="ny" aria-hidden="true"></div>
 <div class="wrap" id="app"></div>
 
 <script>
 const $ = s => document.querySelector(s);
 
 // Snowfall (Christmas theme only; hidden by CSS under prefers-reduced-motion).
-if (document.documentElement.classList.contains('xmas')) {
+function buildSnow() {
   const snow = $('#snow');
   const glyphs = ['❄', '❅', '❆'];
   for (let i = 0; i < 36; i++) {
@@ -133,8 +173,62 @@ if (document.documentElement.classList.contains('xmas')) {
     f.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
     snow.appendChild(f);
   }
-  document.querySelector('.brand b').textContent = '🎄';
 }
+
+// Confetti and fireworks (New Year theme only; hidden by CSS under prefers-reduced-motion).
+function buildParty() {
+  const party = $('#party');
+  const colours = ['#fde68a', '#f5c451', '#d4a017', '#f8fafc', '#818cf8'];
+  for (let i = 0; i < 40; i++) {
+    const f = document.createElement('i');
+    f.className = 'confetti';
+    f.style.left = (i * 100 / 40 + Math.random() * 2) + '%';
+    f.style.background = colours[i % colours.length];
+    f.style.animationDuration = (8 + Math.random() * 8) + 's';
+    f.style.animationDelay = (-Math.random() * 16) + 's';
+    f.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+    f.style.setProperty('--spin', (Math.random() * 1440 - 720) + 'deg');
+    party.appendChild(f);
+  }
+  // Each burst: [left %, top px, delay s, colour].
+  for (const [x, y, delay, colour] of [[12, 120, 0, '#f5c451'], [86, 100, 1.2, '#818cf8'], [70, 230, 2.4, '#fde68a']]) {
+    const b = document.createElement('i');
+    b.className = 'burst';
+    b.style.left = x + '%';
+    b.style.top = y + 'px';
+    b.style.animationDelay = delay + 's';
+    for (let i = 0; i < 16; i++) {
+      const spark = document.createElement('i');
+      spark.style.setProperty('--a', (i * 360 / 16) + 'deg');
+      spark.style.setProperty('--r', (i % 2 ? 55 : 80) + 'px');
+      spark.style.setProperty('--c', colour);
+      b.appendChild(spark);
+    }
+    party.appendChild(b);
+  }
+}
+
+// Switches theme when the date does, so a page left open over midnight needs no reload.
+let theme;
+function applyTheme() {
+  const now = new Date();
+  const next = themeFor(now);
+  if (next === theme) return;
+  theme = next;
+  const root = document.documentElement.classList;
+  root.toggle('xmas', next === 'xmas');
+  root.toggle('newyear', next === 'newyear');
+  $('#snow').replaceChildren();
+  $('#party').replaceChildren();
+  if (next === 'xmas') buildSnow();
+  if (next === 'newyear') {
+    buildParty();
+    // A December preview already points at the coming year.
+    $('#ny-sub').textContent = `HERE'S TO ${now.getFullYear() + (now.getMonth() === 11 ? 1 : 0)}`;
+  }
+  $('.brand b').textContent = { xmas: '🎄', newyear: '🎆' }[next] || '🎟';
+}
+applyTheme();
 const COLS = ['#8b5cf6','#ec4899','#f59e0b','#10b981','#3b82f6','#ef4444','#14b8a6','#a855f7'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -294,6 +388,7 @@ function isFreshEvent(e) {
 
 // Clocks tick locally between snapshots, without re-rendering (and re-animating) the page.
 setInterval(() => {
+  applyTheme();
   document.querySelectorAll('[data-since]').forEach(el => el.textContent = since(el.dataset.since));
   document.querySelectorAll('[data-last]').forEach(el => el.textContent = 'last check ' + since(el.dataset.last) + ' ago');
 }, 1000);
