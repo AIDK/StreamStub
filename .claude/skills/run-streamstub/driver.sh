@@ -30,7 +30,7 @@ slip() { # one test slip through the real sink pipeline (File mode), no Twitch n
 case "${1:-}" in
   setup) setup ;;
   slip) slip "${2:-}"; ls -la "$OUT" ;;
-  all) rm -rf "$OUT"; for s in newspaper ticket receipt boardingpass fortune xmas-tree xmas-card xmas-gift; do slip $s; done; ls -la "$OUT" ;;
+  all) rm -rf "$OUT"; for s in newspaper ticket receipt boardingpass fortune xmas-tree xmas-card xmas-gift newyear-fireworks newyear-toast newyear-countdown newyear-confetti; do slip $s; done; ls -la "$OUT" ;;
   service) cd "$ROOT/StreamStub.Worker" && { timeout 20 dotnet run --no-build 2>&1 | head -12 || true; } ;;
   test) cd "$ROOT" && dotnet test 2>&1 | tail -6 ;;
   *) echo "usage: $0 setup|slip [style]|all|service|test"; exit 2 ;;

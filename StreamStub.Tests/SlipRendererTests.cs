@@ -191,4 +191,43 @@ public class SlipRendererTests
     {
         Assert.DoesNotContain(SlipStyles.Select(""), s => s.Name.StartsWith("xmas"));
     }
+
+    private static SlipRenderer Holidays(FixedClock clock) =>
+        new([new NamedStyle("plain0"), new NamedStyle("plain1")], new Random(1), [new NamedStyle("xmas0"), new NamedStyle("xmas1")], clock,
+            [new NamedStyle("ny0"), new NamedStyle("ny1")]);
+
+    [Theory]
+    [InlineData(12, 25, "xmas")]
+    [InlineData(1, 1, "ny")]
+    [InlineData(12, 31, "plain")]
+    [InlineData(1, 2, "plain")]
+    [InlineData(2, 1, "plain")]
+    public void Each_holiday_uses_only_its_own_styles(int month, int day, string prefix)
+    {
+        var picked = PickedNames(Holidays(On(month, day)));
+
+        Assert.Equal([$"{prefix}0", $"{prefix}1"], picked.Order());
+    }
+
+    [Fact]
+    public void A_service_running_over_new_years_eve_switches_at_midnight_and_back_the_next_day()
+    {
+        var clock = On(12, 31, 23);
+        var renderer = Holidays(clock);
+
+        Assert.All(PickedNames(renderer), n => Assert.StartsWith("plain", n));
+
+        clock.Now = new DateTimeOffset(2027, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        Assert.All(PickedNames(renderer), n => Assert.StartsWith("ny", n));
+
+        clock.Now = new DateTimeOffset(2027, 1, 2, 0, 0, 0, TimeSpan.Zero);
+        Assert.All(PickedNames(renderer), n => Assert.StartsWith("plain", n));
+    }
+
+    [Fact]
+    public void A_new_year_style_can_be_pinned_by_name_on_any_day()
+    {
+        Assert.Equal("newyear-toast", Assert.Single(SlipStyles.Select("NEWYEAR-TOAST")).Name);
+        Assert.DoesNotContain(SlipStyles.Select(""), s => s.Name.StartsWith("newyear"));
+    }
 }
