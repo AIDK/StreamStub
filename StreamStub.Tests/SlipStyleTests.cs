@@ -8,7 +8,7 @@ public class SlipStyleTests
 {
     private static readonly DateTimeOffset Started = new(2026, 3, 14, 18, 30, 0, TimeSpan.Zero);
 
-    public static TheoryData<string> StyleNames() => new(SlipStyles.All().Concat(SlipStyles.Seasonal()).Select(s => s.Name));
+    public static TheoryData<string> StyleNames() => new(SlipStyles.All().Concat(SlipStyles.Seasonal()).Concat(SlipStyles.NewYear()).Select(s => s.Name));
 
     private static Slip SampleSlip(string name = "Some Streamer", string game = "Elden Ring") =>
         new(name, Started, "https://twitch.tv/some_streamer", game);
@@ -162,7 +162,7 @@ public class SlipStyleTests
     [Fact]
     public void Every_style_looks_different_for_the_same_slip()
     {
-        var renders = SlipStyles.All(TimeZoneInfo.Utc).Concat(SlipStyles.Seasonal(TimeZoneInfo.Utc)).Select(s => s.Render(SampleSlip())).ToList();
+        var renders = SlipStyles.All(TimeZoneInfo.Utc).Concat(SlipStyles.Seasonal(TimeZoneInfo.Utc)).Concat(SlipStyles.NewYear(TimeZoneInfo.Utc)).Select(s => s.Render(SampleSlip())).ToList();
         try
         {
             for (var i = 0; i < renders.Count; i++)
@@ -188,6 +188,25 @@ public class SlipStyleTests
     }
 
     [Fact]
+    public void There_are_four_new_year_styles_with_their_own_names()
+    {
+        var newYear = SlipStyles.NewYear().Select(s => s.Name).ToList();
+        var others = SlipStyles.All().Concat(SlipStyles.Seasonal()).Select(s => s.Name).ToList();
+
+        Assert.Equal(["newyear-fireworks", "newyear-toast", "newyear-countdown", "newyear-confetti"], newYear);
+        Assert.Empty(newYear.Intersect(others));
+    }
+
+    [Theory]
+    [InlineData(2026, 12, 31, 2027)]
+    [InlineData(2027, 1, 1, 2027)]
+    [InlineData(2027, 6, 15, 2027)]
+    public void The_new_year_greeted_is_the_coming_one_for_a_december_start(int year, int month, int day, int expected)
+    {
+        Assert.Equal(expected, NewYearDraw.Year(new DateTimeOffset(year, month, day, 23, 50, 0, TimeSpan.Zero)));
+    }
+
+    [Fact]
     public void The_newspaper_style_keeps_the_qr_code_in_the_right_hand_column()
     {
         using var bitmap = Style("newspaper").Render(SampleSlip());
@@ -202,7 +221,7 @@ public class SlipStyleTests
         var plusTwo = TimeZoneInfo.CreateCustomTimeZone("plus2", TimeSpan.FromHours(2), "plus2", "plus2");
         var slip = SampleSlip();
 
-        foreach (var name in SlipStyles.All().Concat(SlipStyles.Seasonal()).Select(s => s.Name))
+        foreach (var name in SlipStyles.All().Concat(SlipStyles.Seasonal()).Concat(SlipStyles.NewYear()).Select(s => s.Name))
         {
             using var utc = SlipStyles.Select(name, TimeZoneInfo.Utc).Single().Render(slip);
             using var shifted = SlipStyles.Select(name, plusTwo).Single().Render(slip);

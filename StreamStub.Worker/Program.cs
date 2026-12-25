@@ -67,9 +67,12 @@ if (printer.Mode != PrinterMode.None)
     // dotnet run -- --test-print --style ticket : pin one style for a test. Otherwise Printer:Style, otherwise random.
     var styleArg = Array.IndexOf(args, "--style");
     var style = styleArg >= 0 && styleArg + 1 < args.Length ? args[styleArg + 1] : printer.Style;
-    // On 25 December only the Christmas styles are picked. A pinned style always wins.
-    var seasonal = string.IsNullOrWhiteSpace(style) && printer.Seasonal ? SlipStyles.Seasonal() : null;
-    builder.Services.AddSingleton(new SlipRenderer(SlipStyles.Select(style), seasonal: seasonal));
+    // On 25 December and 1 January only that day's holiday styles are picked. A pinned style always wins.
+    var holidays = string.IsNullOrWhiteSpace(style) && printer.Seasonal;
+    builder.Services.AddSingleton(new SlipRenderer(
+        SlipStyles.Select(style),
+        seasonal: holidays ? SlipStyles.Seasonal() : null,
+        newYear: holidays ? SlipStyles.NewYear() : null));
     builder.Services.AddSingleton(new EscPosEncoder());
 
     string? previewDirectory = string.IsNullOrWhiteSpace(printer.PreviewDirectory) ? null : printer.PreviewDirectory;
