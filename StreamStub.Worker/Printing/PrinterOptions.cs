@@ -25,6 +25,6 @@ public sealed class PrinterOptions
     // A slip style name (newspaper, ticket, receipt, boardingpass, fortune, or xmas-tree, xmas-card, xmas-gift) to always use. Empty picks a random one each time.
     public string Style { get; set; } = "";
 
-    // Mix the Christmas styles into the random pick on 25 December. Has no effect when a style is pinned.
+    // Pick only from the Christmas styles on 25 December. Has no effect when a style is pinned.
     public bool Seasonal { get; set; } = true;
 }
