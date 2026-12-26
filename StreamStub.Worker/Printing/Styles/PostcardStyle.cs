@@ -27,7 +27,8 @@ public sealed class PostcardStyle(TimeZoneInfo? timeZone = null) : SlipStyle(tim
         var contentWidth = right - left;
         var top = Margin + 4f;
 
-        var y = top + 20;
+        var sceneBottom = Scene(canvas, new SKRect(left, top + 18, right, top + 150));
+        var y = sceneBottom + 14;
         y = Text(canvas, "Greetings from", italic, 26, Width / 2f, y, SKTextAlign.Center, contentWidth) + 0;
         y = Text(canvas, "TWITCH!", heading, 60, Width / 2f, y, SKTextAlign.Center, contentWidth) + 10;
         Fill(canvas, left, y, contentWidth, 3);
@@ -50,6 +51,8 @@ public sealed class PostcardStyle(TimeZoneInfo? timeZone = null) : SlipStyle(tim
         }
 
         my = Text(canvas, "Wish you were here!", italic, 26, left, my + 8, SKTextAlign.Left, messageWidth) + 8;
+        var sign = $"Love, {slip.Name}";
+        my = Text(canvas, sign, fonts.For(italic, sign), 22, left, my + 4, SKTextAlign.Left, messageWidth) + 8;
 
         // The stamp: a framed QR code with a dashed inner frame.
         var stampBox = new SKRect(stampLeft, columnTop, right, columnTop + stampSize);
@@ -75,6 +78,72 @@ public sealed class PostcardStyle(TimeZoneInfo? timeZone = null) : SlipStyle(tim
         var bottom = y + 22;
         StrokeRect(canvas, new SKRect(Left, top, Right, bottom), 4);
         return bottom + 2 + BottomPadding;
+    }
+
+    // A little landscape: sun with rays, two mountains with snow caps, pine trees and waves. Black and white only.
+    private static float Scene(SKCanvas canvas, SKRect box)
+    {
+        canvas.Save();
+        canvas.ClipRect(box);
+
+        using var line = new SKPaint { Color = SKColors.Black, IsAntialias = true, StrokeWidth = 3, Style = SKPaintStyle.Stroke, StrokeCap = SKStrokeCap.Round };
+        using var solid = new SKPaint { Color = SKColors.Black, IsAntialias = true, Style = SKPaintStyle.Fill };
+        using var white = new SKPaint { Color = SKColors.White, IsAntialias = true, Style = SKPaintStyle.Fill };
+
+        // Sun, top right, with rays.
+        var sun = new SKPoint(box.Right - 80, box.Top + 42);
+        canvas.DrawCircle(sun, 20, solid);
+        for (var i = 0; i < 12; i++)
+        {
+            var angle = Math.PI * 2 * i / 12;
+            canvas.DrawLine(sun.X + (float)(28 * Math.Cos(angle)), sun.Y + (float)(28 * Math.Sin(angle)),
+                sun.X + (float)(38 * Math.Cos(angle)), sun.Y + (float)(38 * Math.Sin(angle)), line);
+        }
+
+        // Mountains, with white caps.
+        var baseY = box.Bottom - 30;
+        Triangle(canvas, solid, box.Left + 30, baseY, box.Left + 150, box.Top + 22, box.Left + 270, baseY);
+        Triangle(canvas, solid, box.Left + 200, baseY, box.Left + 310, box.Top + 48, box.Left + 420, baseY);
+        Triangle(canvas, white, box.Left + 150 - 26, box.Top + 22 + 40, box.Left + 150, box.Top + 22, box.Left + 150 + 26, box.Top + 22 + 40);
+        Triangle(canvas, white, box.Left + 310 - 20, box.Top + 48 + 32, box.Left + 310, box.Top + 48, box.Left + 310 + 20, box.Top + 48 + 32);
+
+        // Pine trees along the front.
+        foreach (var x in new[] { box.Left + 36f, box.Left + 62f, box.Right - 70f, box.Right - 44f })
+        {
+            Triangle(canvas, solid, x - 14, baseY + 2, x, baseY - 40, x + 14, baseY + 2);
+            canvas.DrawRect(x - 2, baseY + 2, 4, 8, solid);
+        }
+
+        // Waves.
+        for (var row = 0; row < 2; row++)
+        {
+            using var wave = new SKPathBuilder();
+            var wy = baseY + 12 + row * 9;
+            wave.MoveTo(box.Left, wy);
+            for (var x = box.Left; x < box.Right; x += 20)
+            {
+                wave.QuadTo(x + 5, wy - 5, x + 10, wy);
+                wave.QuadTo(x + 15, wy + 5, x + 20, wy);
+            }
+
+            using var path = wave.Detach();
+            canvas.DrawPath(path, line);
+        }
+
+        canvas.Restore();
+        StrokeRect(canvas, box, 3);
+        return box.Bottom;
+    }
+
+    private static void Triangle(SKCanvas canvas, SKPaint paint, float x1, float y1, float x2, float y2, float x3, float y3)
+    {
+        using var builder = new SKPathBuilder();
+        builder.MoveTo(x1, y1);
+        builder.LineTo(x2, y2);
+        builder.LineTo(x3, y3);
+        builder.Close();
+        using var path = builder.Detach();
+        canvas.DrawPath(path, paint);
     }
 
     // A square with a dashed inner frame, a rough stand-in for a perforated stamp edge.
