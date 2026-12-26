@@ -9,6 +9,11 @@ public static class SlipStyles
         new ReceiptStyle(timeZone),
         new BoardingPassStyle(timeZone),
         new FortuneStyle(timeZone),
+        new RetroTerminalStyle(timeZone),
+        new MinimalStyle(timeZone),
+        new ArcadeStyle(timeZone),
+        new ComicStyle(timeZone),
+        new PostcardStyle(timeZone),
     ];
 
     // The Christmas styles. They are the only styles picked at random on 25 December, but can be pinned by name any day.

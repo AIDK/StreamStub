@@ -17,6 +17,9 @@ internal sealed record SlipDetails(string Name, string Game, DateTimeOffset Star
 {
     private static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
 
+    // The link without its scheme, as printed on slips that show it as text.
+    public string ShortUrl => Url.StartsWith("https://", StringComparison.Ordinal) ? Url[8..] : Url;
+
     public bool HasGame => !string.IsNullOrWhiteSpace(Game);
     public string Time => Start.ToString("HH:mm", Culture);
     public string Weekday => Start.ToString("dddd", Culture);
