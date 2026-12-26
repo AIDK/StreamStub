@@ -22,7 +22,7 @@ public sealed class PrinterOptions
     // Where a PNG of each slip is saved. Empty means the output directory in File mode and no previews otherwise.
     public string PreviewDirectory { get; set; } = "";
 
-    // A slip style name (newspaper, ticket, receipt, boardingpass, fortune, comic, postcard, xmas-tree, xmas-card, xmas-gift, or newyear-fireworks, newyear-toast, newyear-countdown, newyear-confetti) to always use. Empty picks a random one each time.
+    // A slip style name (newspaper, ticket, receipt, boardingpass, fortune, comic, postcard, retrotv, xmas-tree, xmas-card, xmas-gift, or newyear-fireworks, newyear-toast, newyear-countdown, newyear-confetti) to always use. Empty picks a random one each time.
     public string Style { get; set; } = "";
 
     // Pick only from the Christmas styles on 25 December and the New Year styles on 1 January. Has no effect when a style is pinned.
