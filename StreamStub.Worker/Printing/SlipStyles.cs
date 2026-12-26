@@ -11,6 +11,7 @@ public static class SlipStyles
         new FortuneStyle(timeZone),
         new ComicStyle(timeZone),
         new PostcardStyle(timeZone),
+        new RetroTvStyle(timeZone),
     ];
 
     // The Christmas styles. They are the only styles picked at random on 25 December, but can be pinned by name any day.

@@ -65,6 +65,7 @@ The slip is drawn as one 576-pixel-wide image, converted to ESC/POS raster comma
 | `fortune` | A fortune-cookie slip with a prediction and lucky numbers |
 | `comic` | A comic panel: halftone dots, a "LIVE!" burst and a speech bubble |
 | `postcard` | "Greetings from Twitch!" with the QR code as the stamp and a postmark |
+| `retrotv` | An old CRT television with antenna, dials and a speaker grille; the broadcast is on its screen |
 
 <table>
   <tr>
@@ -79,7 +80,7 @@ The slip is drawn as one 576-pixel-wide image, converted to ESC/POS raster comma
   </tr>
   <tr>
     <td align="center"><img src="docs/styles/postcard.png" width="260" alt="postcard style"><br><code>postcard</code></td>
-    <td></td>
+    <td align="center"><img src="docs/styles/retrotv.png" width="260" alt="retro TV style"><br><code>retrotv</code></td>
     <td></td>
   </tr>
 </table>
@@ -94,7 +95,7 @@ Configure it in the `Printer` section:
 | `Printer:PrinterName` | `Spooler` mode: the printer's name in Windows (default `ZA-S300M (LAN)`) |
 | `Printer:OutputDirectory` | `File` mode: where the `.bin` files go (default `%LOCALAPPDATA%\StreamStub\slips`) |
 | `Printer:PreviewDirectory` | Where a PNG of each slip is saved. Defaults to the output directory in `File` mode, and is off in `Spooler` mode unless set. The file name ends in the style used |
-| `Printer:Style` | Always use one style (`newspaper`, `ticket`, `receipt`, `boardingpass`, `fortune`, `comic` or `postcard`; the Christmas styles `xmas-tree`, `xmas-card` and `xmas-gift` and the New Year styles `newyear-fireworks`, `newyear-toast`, `newyear-countdown` and `newyear-confetti` can be pinned too). Empty (default) picks a random one |
+| `Printer:Style` | Always use one style (`newspaper`, `ticket`, `receipt`, `boardingpass`, `fortune`, `comic`, `postcard` or `retrotv`; the Christmas styles `xmas-tree`, `xmas-card` and `xmas-gift` and the New Year styles `newyear-fireworks`, `newyear-toast`, `newyear-countdown` and `newyear-confetti` can be pinned too). Empty (default) picks a random one |
 | `Printer:Seasonal` | `true` (default) prints only the three Christmas styles, picked at random, on 25 December, and only the four New Year styles on 1 January, by the computer's local date. Set `false` to keep the usual five on those days |
 
 The defaults in `appsettings.json` match the author's printer. Set `Printer:PrinterName` to your own printer's Windows name, or set `Printer:Mode` to `None` if you have no printer. `Spooler` mode needs Windows.
