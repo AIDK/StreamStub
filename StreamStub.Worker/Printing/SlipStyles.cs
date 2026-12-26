@@ -9,9 +9,6 @@ public static class SlipStyles
         new ReceiptStyle(timeZone),
         new BoardingPassStyle(timeZone),
         new FortuneStyle(timeZone),
-        new RetroTerminalStyle(timeZone),
-        new MinimalStyle(timeZone),
-        new ArcadeStyle(timeZone),
         new ComicStyle(timeZone),
         new PostcardStyle(timeZone),
     ];

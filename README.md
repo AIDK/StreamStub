@@ -63,9 +63,6 @@ The slip is drawn as one 576-pixel-wide image, converted to ESC/POS raster comma
 | `receipt` | A till receipt: monospaced, dashed rules, one line item, a total |
 | `boardingpass` | An airline boarding pass: AFK → TTV, flight, gate and seat, with a tear-off QR stub |
 | `fortune` | A fortune-cookie slip with a prediction and lucky numbers |
-| `terminal` | A retro terminal window: typed commands, the details as output, a blinking-cursor prompt |
-| `minimal` | Quiet and airy: lots of white space, one big name, a small QR code |
-| `arcade` | An arcade screen: "PLAYER 1 READY!", a pixel border, "PRESS START" |
 | `comic` | A comic panel: halftone dots, a "LIVE!" burst and a speech bubble |
 | `postcard` | "Greetings from Twitch!" with the QR code as the stamp and a postmark |
 
@@ -78,11 +75,6 @@ The slip is drawn as one 576-pixel-wide image, converted to ESC/POS raster comma
   <tr>
     <td align="center"><img src="docs/styles/boardingpass.png" width="260" alt="boarding pass style"><br><code>boardingpass</code></td>
     <td align="center"><img src="docs/styles/fortune.png" width="260" alt="fortune style"><br><code>fortune</code></td>
-    <td align="center"><img src="docs/styles/terminal.png" width="260" alt="terminal style"><br><code>terminal</code></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/styles/minimal.png" width="260" alt="minimal style"><br><code>minimal</code></td>
-    <td align="center"><img src="docs/styles/arcade.png" width="260" alt="arcade style"><br><code>arcade</code></td>
     <td align="center"><img src="docs/styles/comic.png" width="260" alt="comic style"><br><code>comic</code></td>
   </tr>
   <tr>
@@ -102,7 +94,7 @@ Configure it in the `Printer` section:
 | `Printer:PrinterName` | `Spooler` mode: the printer's name in Windows (default `ZA-S300M (LAN)`) |
 | `Printer:OutputDirectory` | `File` mode: where the `.bin` files go (default `%LOCALAPPDATA%\StreamStub\slips`) |
 | `Printer:PreviewDirectory` | Where a PNG of each slip is saved. Defaults to the output directory in `File` mode, and is off in `Spooler` mode unless set. The file name ends in the style used |
-| `Printer:Style` | Always use one style (`newspaper`, `ticket`, `receipt`, `boardingpass`, `fortune`, `terminal`, `minimal`, `arcade`, `comic` or `postcard`; the Christmas styles `xmas-tree`, `xmas-card` and `xmas-gift` and the New Year styles `newyear-fireworks`, `newyear-toast`, `newyear-countdown` and `newyear-confetti` can be pinned too). Empty (default) picks a random one |
+| `Printer:Style` | Always use one style (`newspaper`, `ticket`, `receipt`, `boardingpass`, `fortune`, `comic` or `postcard`; the Christmas styles `xmas-tree`, `xmas-card` and `xmas-gift` and the New Year styles `newyear-fireworks`, `newyear-toast`, `newyear-countdown` and `newyear-confetti` can be pinned too). Empty (default) picks a random one |
 | `Printer:Seasonal` | `true` (default) prints only the three Christmas styles, picked at random, on 25 December, and only the four New Year styles on 1 January, by the computer's local date. Set `false` to keep the usual five on those days |
 
 The defaults in `appsettings.json` match the author's printer. Set `Printer:PrinterName` to your own printer's Windows name, or set `Printer:Mode` to `None` if you have no printer. `Spooler` mode needs Windows.
