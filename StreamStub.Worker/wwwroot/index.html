@@ -24,6 +24,7 @@ if (initialTheme) document.documentElement.classList.add(initialTheme);
 <script src="/layouts/classic.js"></script>
 <script src="/layouts/badges.js"></script>
 <script src="/layouts/pop.js"></script>
+<script src="/layouts/desktop.js"></script>
 <script>markView(chosenView());</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -159,6 +160,7 @@ section{margin-bottom:30px}
 /* Half each layout's header width, less its 28px padding, so the panel opens under the gear. */
 [data-layout=badges]{--edge:572px}
 [data-layout=pop]{--edge:592px}
+[data-layout=desktop]{--edge:612px}
 #settings{position:absolute;right:max(28px,calc(50% - var(--edge,562px)));top:62px;z-index:20;width:264px;padding:14px;border-radius:14px;background:#171a24;border:1px solid #2b3045;color:#e8e8ef;box-shadow:0 18px 50px #0009}
 #settings[hidden]{display:none}
 #settings fieldset{border:0;margin-bottom:12px}
@@ -175,6 +177,7 @@ section{margin-bottom:30px}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Instrument+Sans:wght@400;500;700&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Outfit:wght@400;500;600;700&family=Bangers&display=swap">
 <link rel="stylesheet" href="/layouts/badges.css">
 <link rel="stylesheet" href="/layouts/pop.css">
+<link rel="stylesheet" href="/layouts/desktop.css">
 </head>
 <body>
 <nav>
@@ -433,6 +436,7 @@ function isFreshEvent(e) {
 setInterval(() => {
   applyTheme();
   document.querySelectorAll('[data-since]').forEach(el => el.textContent = since(el.dataset.since));
+  document.querySelectorAll('[data-clock]').forEach(el => el.textContent = hhmm(new Date()));
   document.querySelectorAll('[data-last]').forEach(el => el.textContent = 'last check ' + since(el.dataset.last) + ' ago');
 }, 1000);
 

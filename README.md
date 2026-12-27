@@ -47,7 +47,11 @@ Shown in the Candy palette. Neon, Ember and Mint are also available, and Pop has
 
 <img src="docs/dashboard/pop-candy.png" width="500" alt="Pop layout, Candy palette">
 
-<!-- Desktop goes here when it is built: a "### Desktop" heading, one line of text and one screenshot (docs/dashboard/desktop.png). -->
+### Desktop
+
+A Windows XP style desktop: live streamers are app windows, offline channels are desktop icons, and the taskbar shows the printer and the clock. It has one colour scheme, plus its own Christmas and New Year looks.
+
+<img src="docs/dashboard/desktop.png" width="500" alt="Desktop layout">
 
 ## Requirements
 
