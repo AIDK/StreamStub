@@ -26,6 +26,7 @@ body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#0f1117;color:
 nav{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:1px solid #1f2230}
 .brand{font-weight:700;display:flex;gap:10px;align-items:center}
 .brand b{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#a855f7,#ec4899);font-size:14px}
+.brand b.logo{background:url(/logo.svg) center/contain no-repeat}
 .stat{display:flex;gap:8px;align-items:center;padding:6px 12px;border-radius:999px;background:#ffffff0a;font-size:13px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c,#4ade80);animation:ping 2s infinite}
 .dot.err{--c:#f87171}.dot.wait{--c:#fbbf24}
@@ -148,7 +149,7 @@ section{margin-bottom:30px}
 </head>
 <body>
 <nav>
-  <div class="brand"><b>🎟</b>StreamStub</div>
+  <div class="brand"><b class="logo"></b>StreamStub</div>
   <div class="stat" id="pill"><span class="dot wait"></span>Connecting…</div>
 </nav>
 <div class="greet xm">🎄 Merry Christmas! 🎄<small>HAPPY HOLIDAYS FROM STREAMSTUB</small></div>
@@ -227,7 +228,9 @@ function applyTheme() {
     // A December preview already points at the coming year.
     $('#ny-sub').textContent = `HERE'S TO ${now.getFullYear() + (now.getMonth() === 11 ? 1 : 0)}`;
   }
-  $('.brand b').textContent = { xmas: '🎄', newyear: '🎆' }[next] || '🎟';
+  const emoji = { xmas: '🎄', newyear: '🎆' }[next] || '';
+  $('.brand b').textContent = emoji;
+  $('.brand b').classList.toggle('logo', !emoji);
 }
 applyTheme();
 const COLS = ['#8b5cf6','#ec4899','#f59e0b','#10b981','#3b82f6','#ef4444','#14b8a6','#a855f7'];
