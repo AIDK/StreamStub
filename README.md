@@ -43,7 +43,7 @@ Shown in the Blush palette. Harbor, Slate and Sunset are also available, and Bad
 
 ### Pop
 
-Shown in the Candy palette. Neon, Ember and Mint are also available.
+Shown in the Candy palette. Neon, Ember and Mint are also available, and Pop has its own Christmas and New Year looks.
 
 <img src="docs/dashboard/pop-candy.png" width="500" alt="Pop layout, Candy palette">
 
