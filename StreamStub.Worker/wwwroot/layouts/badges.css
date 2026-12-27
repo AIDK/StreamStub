@@ -6,7 +6,7 @@ html[data-palette=slate][data-layout=badges]{--bg:#202327;--card:#eef0f2;--ink:#
 html[data-palette=sunset][data-layout=badges]{--bg:#c8512c;--card:#fff4df;--ink:#0f3a3d;--strap:#0f3a3d;--tag:#0f3a3d;--tagt:#fff4df;--title:#fff4df;--sub:#ffe8d6;--mute:#4d6d6e;--strip:#7e2f14}
 
 [data-layout=badges] body{background:var(--bg);color:var(--title);font-family:"Instrument Sans","Segoe UI",system-ui,sans-serif}
-[data-layout=badges] nav{border-bottom:0;max-width:1200px;margin:0 auto;padding:24px 28px 0}
+[data-layout=badges] nav{background:none;border-bottom:0;max-width:1200px;margin:0 auto;padding:24px 28px 0}
 [data-layout=badges] .brand{font:800 26px var(--head)}
 [data-layout=badges] .stat,[data-layout=badges] .gear{background:color-mix(in srgb,var(--title) 10%,transparent)}
 [data-layout=badges] .gear:hover,[data-layout=badges] .gear[aria-expanded=true]{background:color-mix(in srgb,var(--title) 22%,transparent)}
@@ -68,5 +68,24 @@ html[data-palette=sunset][data-layout=badges]{--bg:#c8512c;--card:#fff4df;--ink:
 .strip{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;gap:8px 28px;flex-wrap:wrap;padding:12px 28px;background:var(--strip);color:#d8dcea;font-size:14px}
 .strip b{color:var(--strong)}
 .strip .err{color:#fca5a5}.strip .wait{color:#fcd34d}
+/* Holiday looks: the palette stays, with festive trim on the passes. */
+html.xmas[data-layout=badges]{--trim:repeating-linear-gradient(45deg,#c1121f 0 7px,#fff 7px 12px,#16803c 12px 19px,#fff 19px 24px)}
+html.newyear[data-layout=badges]{--trim:linear-gradient(90deg,#b7791f,#fde68a 30%,#d4a017 55%,#fde68a 80%,#b7791f);--tag:#f5c451;--tagt:#1a1405}
+html.xmas[data-layout=badges]{--tag:#b91c1c;--tagt:#fff}
+.xmas .bd,.newyear .bd{background:var(--trim) bottom/100% 9px no-repeat,var(--card);padding-bottom:24px}
+.xmas .bd::after,.newyear .bd::after{background:var(--trim)}
+.xmas .bd .ph{box-shadow:0 0 0 4px var(--card),0 0 0 7px #c1121f,0 0 0 10px #16803c}
+.newyear .bd .ph{box-shadow:0 0 0 4px var(--card),0 0 0 7px #d4a017,0 0 0 10px #fde68a}
+/* .n is not positioned, so these sit in the pass's top corner. */
+.xmas .bd .n::before,.newyear .bd .n::before{position:absolute;top:10px;right:13px;font-size:20px;line-height:1}
+.xmas .bd .n::before{content:"❄";color:#c1121f}
+.newyear .bd .n::before{content:"✦";color:#b7791f}
+.xmas .strip,.newyear .strip{border-top:5px solid;border-image:var(--trim) 1}
+.xmas[data-layout=badges] .greet,.newyear[data-layout=badges] .greet{color:var(--title);text-shadow:none;font-family:var(--head)}
+.xmas[data-layout=badges] .greet small,.newyear[data-layout=badges] .greet small{color:var(--sub);font-family:"Instrument Sans","Segoe UI",system-ui,sans-serif}
+/* White snow and pale confetti vanish on the pink desk. */
+.xmas[data-palette=blush] #snow i{color:#c81e58;opacity:.55}
+.newyear[data-palette=blush] #party .confetti{box-shadow:0 0 0 1px #3b173855}
+
 @media(max-width:820px){[data-layout=badges] nav{padding:16px 16px 0}.strip{position:static;margin:0 -16px -110px;padding:12px 16px}}
 @media(prefers-reduced-motion:reduce){.bd.new{animation:none}[data-layout=badges] .dot,[data-layout=badges] .new:not(.bd){animation:none}}
