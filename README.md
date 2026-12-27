@@ -12,7 +12,7 @@ StreamStub watches the Twitch streamers you follow and prints a "stub" when one 
 - A failed poll (network error, timeout, Twitch outage) is logged and skipped. It never changes the tracked state, so an outage cannot cause a flood of repeat announcements.
 - Announcements go through an `INotificationSink`. The sinks are `ConsoleSink`, `PrinterSink` and `WebFeedSink` (which feeds the status page).
 
-Authentication uses Twitch's device-code flow with a public client, so there is no client secret. The access token is refreshed automatically, and you only log in again if the refresh token stops working. If Twitch revokes a token early, StreamStub refreshes it and retries; if that is refused too, the error tells you to delete `token.json` and sign in again.
+Authentication uses Twitch's device-code flow with a public client, so there is no client secret. You log in once, and the access token is then refreshed automatically. If Twitch revokes a token early, StreamStub refreshes it and retries. If the refresh token stops working, StreamStub does not wait for a new login by itself: the error tells you to delete `token.json`, and the next check shows a new login code.
 
 ## Status page
 
@@ -79,6 +79,8 @@ A Windows XP style desktop: live streamers are app windows, offline channels are
    ```
 
 4. On the first run it logs a Twitch URL and a code. Open the link, enter the code, and approve access. StreamStub requests only the `user:read:follows` scope, which lets it read who you follow.
+
+If the Client ID is missing, StreamStub says so once, in the console and on the status page, and does not contact Twitch until you set it and restart.
 
 After that, each streamer who goes live produces a line in the console with their name, the time they started and a link to the stream.
 
@@ -203,17 +205,21 @@ In `File` mode this writes the raw printer bytes (`.bin`) and a `.png` of the sl
 
 ## Publishing a standalone copy
 
-On Windows, `.\publish.cmd` builds a self-contained copy in `publish\`, which runs without the .NET SDK. The published program does not read user-secrets by default, so put the Client ID in `StreamStub.Worker\appsettings.Production.json` before publishing:
+On Windows, `.\publish.cmd` builds a self-contained copy in `publish\`, which runs without the .NET SDK. The published program does not read user-secrets by default. Its settings live in `appsettings.Production.json` next to the exe.
+
+On first run, if the Client ID or printer name is missing and there is a console to type in, `StreamStub.Worker.exe` asks for them and saves the answers to that file, keeping anything already in it (comments are not kept). When it asks for the Client ID it also offers to change the printer name; press Enter to keep the one shown. `dotnet run` does not ask, so use user-secrets there.
+
+You can also write the file yourself, as `StreamStub.Worker\appsettings.Production.json`, before publishing:
 
 ```json
 { "Twitch": { "ClientId": "<your client id>" } }
 ```
 
-Git ignores that file, but it is copied into `publish\`, so delete it there before giving the copy to someone else.
+Git ignores that file, but it is copied into `publish\`, replacing the one there, so delete it from `publish\` before giving the copy to someone else. Without a `StreamStub.Worker\appsettings.Production.json`, publishing again keeps the settings file already in `publish\`.
 
 ## Where things are stored
 
-- **Client ID:** your user-secrets store, or `appsettings.Production.json` for a published copy. It is never written to the repository.
+- **Client ID:** your user-secrets store, or `appsettings.Production.json` next to the exe for a published copy. It is never written to the repository.
 - **Login token:** `%LOCALAPPDATA%\StreamStub\token.json`. It is stored as plain JSON and grants read access to your follow list. Keep it private. Deleting the file makes StreamStub ask you to log in again.
 
 ## Tests
@@ -242,7 +248,6 @@ The tests cover the live-state logic (baseline, cooldown, outages), the Twitch A
 - Try the slips on a real receipt printer, then tune the threshold, feed and cut
 - Save the tracker's state to disk, so a restart does not forget who was recently live
 - Move the poll interval and cooldown into configuration
-- Fail at startup with a clear message when the Client ID is missing
 
 ## Licence
 

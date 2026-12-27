@@ -128,4 +128,30 @@ public class TokenProviderTests
 
         Assert.Equal(1, handler.Calls); // no device-code request followed
     }
+
+    [Fact]
+    public async Task A_rejected_refresh_of_an_expiring_token_throws_without_starting_a_login()
+    {
+        var store = new FlakyStore(ExpiringSoon(), failures: 0);
+        var handler = new CountingHandler("""{ "message": "Invalid refresh token" }""", HttpStatusCode.BadRequest);
+        var provider = CreateProvider(store, handler);
+
+        var ex = await Assert.ThrowsAsync<RefreshTokenRejectedException>(
+            () => provider.GetAccessTokenAsync(CancellationToken.None));
+
+        Assert.Contains("Delete token.json", ex.Message);
+        Assert.Equal(1, handler.Calls); // no device-code request followed
+    }
+
+    [Fact]
+    public async Task With_no_saved_token_a_device_code_login_is_started()
+    {
+        var store = new FlakyStore(null, failures: 0);
+        var handler = new CountingHandler("", HttpStatusCode.ServiceUnavailable);
+        var provider = CreateProvider(store, handler);
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => provider.GetAccessTokenAsync(CancellationToken.None));
+
+        Assert.Equal(1, handler.Calls); // the device-code request
+    }
 }

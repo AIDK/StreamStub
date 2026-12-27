@@ -26,22 +26,10 @@ public sealed class TokenProvider(ILogger<TokenProvider> logger, ITokenStore sto
                     return storedToken!.AccessToken;
 
                 case TokenAction.Refresh:
-
-                    try
-                    {
-                        return await RefreshAndPersistAsync(storedToken!, ct);
-                    }
-                    catch (RefreshTokenRejectedException ex)
-                    {
-                        //NOTE: the token refresh was rejected so we'll trigger the login process again
-                        logger.LogWarning("Exception occurred attempting to refresh the token with message {Message}.", ex.Message);
-                    }
-                    break;
-
-                case TokenAction.Login:
-                    break;
+                    return await RefreshOrExplainAsync(storedToken!, ct);
             }
 
+            // Only the first run, with no saved token, waits for the user to approve a login.
             return await GetLoginToken(ct);
         }
         finally
@@ -66,18 +54,27 @@ public sealed class TokenProvider(ILogger<TokenProvider> logger, ITokenStore sto
             if (storedToken.AccessToken != rejectedToken)
                 return storedToken.AccessToken;
 
-            try
-            {
-                return await RefreshAndPersistAsync(storedToken, ct);
-            }
-            catch (RefreshTokenRejectedException ex)
-            {
-                throw new RefreshTokenRejectedException($"Twitch sign-in is no longer valid. Delete token.json to sign in again. {ex.Message}");
-            }
+            return await RefreshOrExplainAsync(storedToken, ct);
         }
         finally
         {
             _semaphore.Release();
+        }
+    }
+
+    // A device-code login here would block the poll loop until someone approved it, so a rejected token is an error instead.
+    private async Task<string> RefreshOrExplainAsync(StoredToken current, CancellationToken ct)
+    {
+        try
+        {
+            return await RefreshAndPersistAsync(current, ct);
+        }
+        catch (RefreshTokenRejectedException ex)
+        {
+            // Dead either way; keeping an unsaved copy would hide the user deleting the file.
+            _unsaved = null;
+            throw new RefreshTokenRejectedException(
+                $"Twitch sign-in is no longer valid. Delete token.json (in %LOCALAPPDATA%\\StreamStub) to sign in again. {ex.Message}");
         }
     }
 

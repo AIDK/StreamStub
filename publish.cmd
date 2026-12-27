@@ -1,6 +1,10 @@
 @echo off
 cd /d "%~dp0"
-if exist publish rmdir /s /q publish
+rem Empty publish\ but keep its settings file: the first-run prompt saves your answers there.
+if exist publish (
+  for /d %%D in (publish\*) do rmdir /s /q "%%D"
+  for %%F in (publish\*) do if /i not "%%~nxF"=="appsettings.Production.json" del /q "%%F"
+)
 dotnet publish StreamStub.Worker -c Release -r win-x64 --self-contained true -o publish
 if errorlevel 1 (
   echo Publish failed.

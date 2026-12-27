@@ -24,7 +24,7 @@ public sealed record FeedEvent(
     string Url);
 
 public sealed record StatusSnapshot(
-    string State, // "starting" until the first poll finishes, then "online", or "error" while polls are failing
+    string State, // "starting" until the first poll finishes, then "online", "error" while polls are failing, or "setup"
     DateTimeOffset StartedAt,
     DateTimeOffset? LastPollAt,
     DateTimeOffset? LastSuccessAt,
@@ -54,6 +54,7 @@ public sealed class StatusStore(TimeSpan pollInterval, bool printerEnabled, stri
     private List<FollowedChannel> _followed = [];
     private Dictionary<string, string> _avatars = [];
     private bool _followedLoaded;
+    private bool _setupNeeded;
     private DateTimeOffset? _lastPollAt;
     private DateTimeOffset? _lastSuccessAt;
     private string? _lastError;
@@ -95,6 +96,17 @@ public sealed class StatusStore(TimeSpan pollInterval, bool printerEnabled, stri
             _lastPollAt = now;
             _lastError = error;
             _failures++;
+            Bump();
+        }
+    }
+
+    // A missing setting: nothing is polled until it is fixed and StreamStub is restarted.
+    public void RecordSetupError(string error)
+    {
+        lock (_gate)
+        {
+            _setupNeeded = true;
+            _lastError = error;
             Bump();
         }
     }
@@ -181,7 +193,7 @@ public sealed class StatusStore(TimeSpan pollInterval, bool printerEnabled, stri
                     : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
             });
 
-            var state = _lastPollAt is null ? "starting" : _failures > 0 ? "error" : "online";
+            var state = _setupNeeded ? "setup" : _lastPollAt is null ? "starting" : _failures > 0 ? "error" : "online";
 
             return new StatusSnapshot(
                 state, _startedAt, _lastPollAt, _lastSuccessAt, _lastError, _failures,
