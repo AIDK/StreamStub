@@ -25,77 +25,29 @@ While StreamStub runs it serves a live status page at <http://127.0.0.1:5080/>. 
 
 ## Dashboard layouts
 
-The gear button in the status page's header switches the layout and, for layouts that have them, the colour palette. The page changes at once and keeps updating, and the browser remembers the choice. `?layout=pop&palette=candy` in the address overrides it for that visit. On 25 December and 1 January every layout puts on a holiday look, keeping the layout and palette you chose. `?theme=xmas`, `?theme=newyear` or `?theme=default` forces one on or off.
+The gear button in the status page's header switches the layout and, for layouts that have them, the colour palette. The page changes at once and keeps updating, and the browser remembers the choice. `?layout=pop&palette=candy` in the address overrides it for that visit. Every layout switches to a Christmas look on 25 December and a New Year look on 1 January by itself, keeping the layout and palette you chose. To see them on any other day, add `?theme=xmas` or `?theme=newyear` to the address (`?theme=default` turns a holiday look off).
 
-The screenshots use made-up channels. Open a layout to see it, and click a thumbnail for the full-size picture.
+The screenshots use made-up channels. Click one for the full-size picture.
 
-<!-- To add a layout: copy one of the blocks below and name its screenshots docs/dashboard/<layout>-<palette>.png, <layout>-xmas.png and <layout>-newyear.png. -->
+### Classic
 
-<details>
-<summary><b>Classic</b></summary>
-<br>
+The default layout.
 
-<table>
-  <tr>
-    <td align="center" valign="top"><img src="docs/dashboard/classic.png" width="260" alt="Classic layout"><br>Everyday</td>
-    <td align="center" valign="top"><img src="docs/dashboard/classic-xmas.png" width="260" alt="Classic layout at Christmas"><br>Christmas</td>
-    <td align="center" valign="top"><img src="docs/dashboard/classic-newyear.png" width="260" alt="Classic layout at New Year"><br>New Year</td>
-  </tr>
-</table>
+<img src="docs/dashboard/classic.png" width="500" alt="Classic layout">
 
-</details>
+### Badges
 
-<details>
-<summary><b>Badges (Harbor, Blush, Slate, Sunset)</b></summary>
-<br>
+Shown in the Blush palette. Harbor, Slate and Sunset are also available, and Badges has its own Christmas and New Year looks.
 
-Palettes:
+<img src="docs/dashboard/badges-blush.png" width="500" alt="Badges layout, Blush palette">
 
-<table>
-  <tr>
-    <td align="center" valign="top"><img src="docs/dashboard/badges-harbor.png" width="200" alt="Badges layout, Harbor palette"><br>Harbor</td>
-    <td align="center" valign="top"><img src="docs/dashboard/badges-blush.png" width="200" alt="Badges layout, Blush palette"><br>Blush</td>
-    <td align="center" valign="top"><img src="docs/dashboard/badges-slate.png" width="200" alt="Badges layout, Slate palette"><br>Slate</td>
-    <td align="center" valign="top"><img src="docs/dashboard/badges-sunset.png" width="200" alt="Badges layout, Sunset palette"><br>Sunset</td>
-  </tr>
-</table>
+### Pop
 
-Holiday looks:
+Shown in the Candy palette. Neon, Ember and Mint are also available.
 
-<table>
-  <tr>
-    <td align="center" valign="top"><img src="docs/dashboard/badges-xmas.png" width="200" alt="Badges layout at Christmas"><br>Christmas</td>
-    <td align="center" valign="top"><img src="docs/dashboard/badges-newyear.png" width="200" alt="Badges layout at New Year"><br>New Year</td>
-  </tr>
-</table>
+<img src="docs/dashboard/pop-candy.png" width="500" alt="Pop layout, Candy palette">
 
-</details>
-
-<details>
-<summary><b>Pop (Neon, Ember, Mint, Candy)</b></summary>
-<br>
-
-Palettes:
-
-<table>
-  <tr>
-    <td align="center" valign="top"><img src="docs/dashboard/pop-neon.png" width="200" alt="Pop layout, Neon palette"><br>Neon</td>
-    <td align="center" valign="top"><img src="docs/dashboard/pop-ember.png" width="200" alt="Pop layout, Ember palette"><br>Ember</td>
-    <td align="center" valign="top"><img src="docs/dashboard/pop-mint.png" width="200" alt="Pop layout, Mint palette"><br>Mint</td>
-    <td align="center" valign="top"><img src="docs/dashboard/pop-candy.png" width="200" alt="Pop layout, Candy palette"><br>Candy</td>
-  </tr>
-</table>
-
-Holiday looks:
-
-<table>
-  <tr>
-    <td align="center" valign="top"><img src="docs/dashboard/pop-xmas.png" width="200" alt="Pop layout at Christmas"><br>Christmas</td>
-    <td align="center" valign="top"><img src="docs/dashboard/pop-newyear.png" width="200" alt="Pop layout at New Year"><br>New Year</td>
-  </tr>
-</table>
-
-</details>
+<!-- Desktop goes here when it is built: a "### Desktop" heading, one line of text and one screenshot (docs/dashboard/desktop.png). -->
 
 ## Requirements
 
