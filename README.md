@@ -23,6 +23,22 @@ While StreamStub runs it serves a live status page at <http://127.0.0.1:5080/>. 
 - **Print slip button:** each live card has a button that prints a slip for that channel on demand (`POST /api/print/{userId}`). It is disabled with a tooltip when no printer is configured. In `File` mode it saves the slip file instead of printing. A manual print updates the card's last-slip time but is not counted as an announcement and adds nothing to the go-live log.
 - **Data:** `GET /api/status` (a snapshot), `GET /api/events` (the recent go-live log) and `GET /api/stream` (Server-Sent Events, which the page uses). The followed-channel list and avatars refresh every 10 minutes.
 
+## Dashboard layouts
+
+The gear button in the status page's header switches the layout and, for layouts that have them, the colour palette. The page changes at once and keeps updating, and the browser remembers the choice. `?layout=badges&palette=sunset` in the address overrides it for that visit. On 25 December and 1 January the holiday theme replaces your choice for the day.
+
+The screenshots use made-up channels.
+
+**Classic**
+
+![Classic layout](docs/dashboard/classic.png)
+
+| Badges: Harbor | Badges: Blush |
+| --- | --- |
+| ![Badges layout, Harbor palette](docs/dashboard/badges-harbor.png) | ![Badges layout, Blush palette](docs/dashboard/badges-blush.png) |
+| **Badges: Slate** | **Badges: Sunset** |
+| ![Badges layout, Slate palette](docs/dashboard/badges-slate.png) | ![Badges layout, Sunset palette](docs/dashboard/badges-sunset.png) |
+
 ## Requirements
 
 - The [.NET 10 SDK](https://dotnet.microsoft.com/download)
@@ -192,7 +208,7 @@ The tests cover the live-state logic (baseline, cooldown, outages), the Twitch A
 | `StreamStub.Worker/Tracking` | `LiveStateTracker`, which decides which streams to announce |
 | `StreamStub.Worker/Notifications` | `INotificationSink`, `ConsoleSink`, `PrinterSink` and `CompositeSink` |
 | `StreamStub.Worker/Printing` | Slip model and renderer, ESC/POS encoder, file and spooler transports |
-| `StreamStub.Worker/Web` | `StatusStore`, the status endpoints and the followed-channels refresher behind the page (served from `wwwroot`) |
+| `StreamStub.Worker/Web` | `StatusStore`, the status endpoints and the followed-channels refresher behind the page (served from `wwwroot`; page layouts are in `wwwroot/layouts`) |
 | `StreamStub.Worker/Worker.cs` | The polling loop that ties these together |
 | `StreamStub.Tests` | xUnit tests |
 
