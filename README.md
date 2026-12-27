@@ -27,33 +27,75 @@ While StreamStub runs it serves a live status page at <http://127.0.0.1:5080/>. 
 
 The gear button in the status page's header switches the layout and, for layouts that have them, the colour palette. The page changes at once and keeps updating, and the browser remembers the choice. `?layout=pop&palette=candy` in the address overrides it for that visit. On 25 December and 1 January every layout puts on a holiday look, keeping the layout and palette you chose. `?theme=xmas`, `?theme=newyear` or `?theme=default` forces one on or off.
 
-The screenshots use made-up channels.
+The screenshots use made-up channels. Open a layout to see it, and click a thumbnail for the full-size picture.
 
-**Classic**
+<!-- To add a layout: copy one of the blocks below and name its screenshots docs/dashboard/<layout>-<palette>.png, <layout>-xmas.png and <layout>-newyear.png. -->
 
-![Classic layout](docs/dashboard/classic.png)
+<details>
+<summary><b>Classic</b></summary>
+<br>
 
-| Badges: Harbor | Badges: Blush |
-| --- | --- |
-| ![Badges layout, Harbor palette](docs/dashboard/badges-harbor.png) | ![Badges layout, Blush palette](docs/dashboard/badges-blush.png) |
-| **Badges: Slate** | **Badges: Sunset** |
-| ![Badges layout, Slate palette](docs/dashboard/badges-slate.png) | ![Badges layout, Sunset palette](docs/dashboard/badges-sunset.png) |
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/dashboard/classic.png" width="260" alt="Classic layout"><br>Everyday</td>
+    <td align="center" valign="top"><img src="docs/dashboard/classic-xmas.png" width="260" alt="Classic layout at Christmas"><br>Christmas</td>
+    <td align="center" valign="top"><img src="docs/dashboard/classic-newyear.png" width="260" alt="Classic layout at New Year"><br>New Year</td>
+  </tr>
+</table>
 
-| Pop: Neon | Pop: Ember |
-| --- | --- |
-| ![Pop layout, Neon palette](docs/dashboard/pop-neon.png) | ![Pop layout, Ember palette](docs/dashboard/pop-ember.png) |
-| **Pop: Mint** | **Pop: Candy** |
-| ![Pop layout, Mint palette](docs/dashboard/pop-mint.png) | ![Pop layout, Candy palette](docs/dashboard/pop-candy.png) |
+</details>
 
-| Christmas: Classic | Christmas: Badges |
-| --- | --- |
-| ![Classic layout at Christmas](docs/dashboard/classic-xmas.png) | ![Badges layout at Christmas](docs/dashboard/badges-xmas.png) |
-| **New Year: Classic** | **New Year: Badges** |
-| ![Classic layout at New Year](docs/dashboard/classic-newyear.png) | ![Badges layout at New Year](docs/dashboard/badges-newyear.png) |
+<details>
+<summary><b>Badges (Harbor, Blush, Slate, Sunset)</b></summary>
+<br>
 
-| Christmas: Pop | New Year: Pop |
-| --- | --- |
-| ![Pop layout at Christmas](docs/dashboard/pop-xmas.png) | ![Pop layout at New Year](docs/dashboard/pop-newyear.png) |
+Palettes:
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/dashboard/badges-harbor.png" width="200" alt="Badges layout, Harbor palette"><br>Harbor</td>
+    <td align="center" valign="top"><img src="docs/dashboard/badges-blush.png" width="200" alt="Badges layout, Blush palette"><br>Blush</td>
+    <td align="center" valign="top"><img src="docs/dashboard/badges-slate.png" width="200" alt="Badges layout, Slate palette"><br>Slate</td>
+    <td align="center" valign="top"><img src="docs/dashboard/badges-sunset.png" width="200" alt="Badges layout, Sunset palette"><br>Sunset</td>
+  </tr>
+</table>
+
+Holiday looks:
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/dashboard/badges-xmas.png" width="200" alt="Badges layout at Christmas"><br>Christmas</td>
+    <td align="center" valign="top"><img src="docs/dashboard/badges-newyear.png" width="200" alt="Badges layout at New Year"><br>New Year</td>
+  </tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>Pop (Neon, Ember, Mint, Candy)</b></summary>
+<br>
+
+Palettes:
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/dashboard/pop-neon.png" width="200" alt="Pop layout, Neon palette"><br>Neon</td>
+    <td align="center" valign="top"><img src="docs/dashboard/pop-ember.png" width="200" alt="Pop layout, Ember palette"><br>Ember</td>
+    <td align="center" valign="top"><img src="docs/dashboard/pop-mint.png" width="200" alt="Pop layout, Mint palette"><br>Mint</td>
+    <td align="center" valign="top"><img src="docs/dashboard/pop-candy.png" width="200" alt="Pop layout, Candy palette"><br>Candy</td>
+  </tr>
+</table>
+
+Holiday looks:
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/dashboard/pop-xmas.png" width="200" alt="Pop layout at Christmas"><br>Christmas</td>
+    <td align="center" valign="top"><img src="docs/dashboard/pop-newyear.png" width="200" alt="Pop layout at New Year"><br>New Year</td>
+  </tr>
+</table>
+
+</details>
 
 ## Requirements
 
@@ -88,6 +130,8 @@ After that, each streamer who goes live produces a line in the console with thei
 
 The slip is drawn as one 576-pixel-wide image, converted to ESC/POS raster commands, and sent to the printer. Every slip shows the streamer, the game, when they went live and a QR code that opens the stream, but the look is picked at random from several styles, never the same one twice in a row:
 
+### Slip styles
+
 | Style | Look |
 | --- | --- |
 | `newspaper` | A front page: masthead, "GOES LIVE" headline, article text beside the QR code |
@@ -99,54 +143,63 @@ The slip is drawn as one 576-pixel-wide image, converted to ESC/POS raster comma
 | `postcard` | "Greetings from Twitch!" with the QR code as the stamp and a postmark |
 | `retrotv` | An old CRT television with antenna, dials and a speaker grille; the broadcast is on its screen |
 
+Open a set to see its slips, and click a thumbnail for the full-size picture. On two days a year the everyday styles step aside for a themed set (see `Printer:Seasonal` below), picked at random from that set by the computer's local date.
+
+<details>
+<summary><b>Everyday (8 styles)</b></summary>
+<br>
+
 <table>
   <tr>
-    <td align="center"><img src="docs/styles/newspaper.png" width="260" alt="newspaper style"><br><code>newspaper</code></td>
-    <td align="center"><img src="docs/styles/ticket.png" width="260" alt="ticket style"><br><code>ticket</code></td>
-    <td align="center"><img src="docs/styles/receipt.png" width="260" alt="receipt style"><br><code>receipt</code></td>
+    <td align="center" valign="top"><img src="docs/styles/newspaper.png" width="180" alt="newspaper style"><br><code>newspaper</code></td>
+    <td align="center" valign="top"><img src="docs/styles/ticket.png" width="180" alt="ticket style"><br><code>ticket</code></td>
+    <td align="center" valign="top"><img src="docs/styles/receipt.png" width="180" alt="receipt style"><br><code>receipt</code></td>
+    <td align="center" valign="top"><img src="docs/styles/boardingpass.png" width="180" alt="boarding pass style"><br><code>boardingpass</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/styles/boardingpass.png" width="260" alt="boarding pass style"><br><code>boardingpass</code></td>
-    <td align="center"><img src="docs/styles/fortune.png" width="260" alt="fortune style"><br><code>fortune</code></td>
-    <td align="center"><img src="docs/styles/comic.png" width="260" alt="comic style"><br><code>comic</code></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/styles/postcard.png" width="260" alt="postcard style"><br><code>postcard</code></td>
-    <td align="center"><img src="docs/styles/retrotv.png" width="260" alt="retro TV style"><br><code>retrotv</code></td>
-    <td></td>
+    <td align="center" valign="top"><img src="docs/styles/fortune.png" width="180" alt="fortune style"><br><code>fortune</code></td>
+    <td align="center" valign="top"><img src="docs/styles/comic.png" width="180" alt="comic style"><br><code>comic</code></td>
+    <td align="center" valign="top"><img src="docs/styles/postcard.png" width="180" alt="postcard style"><br><code>postcard</code></td>
+    <td align="center" valign="top"><img src="docs/styles/retrotv.png" width="180" alt="retro TV style"><br><code>retrotv</code></td>
   </tr>
 </table>
+
+</details>
+
+<details>
+<summary><b>Christmas, printed only on 25 December (3 styles)</b></summary>
+<br>
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/styles/xmas-tree.png" width="180" alt="Christmas tree style"><br><code>xmas-tree</code></td>
+    <td align="center" valign="top"><img src="docs/styles/xmas-card.png" width="180" alt="Christmas card style"><br><code>xmas-card</code></td>
+    <td align="center" valign="top"><img src="docs/styles/xmas-gift.png" width="180" alt="Christmas gift style"><br><code>xmas-gift</code></td>
+  </tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>New Year, printed only on 1 January (4 styles)</b></summary>
+<br>
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/styles/newyear-fireworks.png" width="180" alt="New Year fireworks style"><br><code>newyear-fireworks</code></td>
+    <td align="center" valign="top"><img src="docs/styles/newyear-toast.png" width="180" alt="New Year toast style"><br><code>newyear-toast</code></td>
+    <td align="center" valign="top"><img src="docs/styles/newyear-countdown.png" width="180" alt="New Year countdown style"><br><code>newyear-countdown</code></td>
+    <td align="center" valign="top"><img src="docs/styles/newyear-confetti.png" width="180" alt="New Year confetti style"><br><code>newyear-confetti</code></td>
+  </tr>
+</table>
+
+</details>
 
 The images are rendered from a made-up sample slip. To regenerate them after changing a style, render each style with `SlipStyles.All()` and save the bitmaps with `SlipRenderer.SavePng` into `docs/styles`.
 
-### Themed slips
+### Printer settings
 
-On two days a year the usual styles step aside for a themed set (see `Printer:Seasonal` below). These are picked at random from the set, by the computer's local date.
-
-**Christmas**, printed only on 25 December:
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/styles/xmas-tree.png" width="260" alt="Christmas tree style"><br><code>xmas-tree</code></td>
-    <td align="center"><img src="docs/styles/xmas-card.png" width="260" alt="Christmas card style"><br><code>xmas-card</code></td>
-    <td align="center"><img src="docs/styles/xmas-gift.png" width="260" alt="Christmas gift style"><br><code>xmas-gift</code></td>
-  </tr>
-</table>
-
-**New Year**, printed only on 1 January:
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/styles/newyear-fireworks.png" width="260" alt="New Year fireworks style"><br><code>newyear-fireworks</code></td>
-    <td align="center"><img src="docs/styles/newyear-toast.png" width="260" alt="New Year toast style"><br><code>newyear-toast</code></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/styles/newyear-countdown.png" width="260" alt="New Year countdown style"><br><code>newyear-countdown</code></td>
-    <td align="center"><img src="docs/styles/newyear-confetti.png" width="260" alt="New Year confetti style"><br><code>newyear-confetti</code></td>
-  </tr>
-</table>
-
-Configure it in the `Printer` section:
+Configure printing in the `Printer` section:
 
 | Setting | Meaning |
 | --- | --- |
