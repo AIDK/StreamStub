@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Options;
 using StreamStub.Worker.TwitchAuth;
+using System.Net;
 using System.Net.Http.Json;
 
 namespace StreamStub.Worker.TwitchApi;
@@ -8,8 +9,7 @@ public sealed class TwitchApiClient(HttpClient client, IAccessTokenProvider toke
 {
     public async Task<TwitchUser> GetCurrentUserAsync(CancellationToken ct)
     {
-        using var request = await CreateRequestAsync("users", ct);
-        using var res = await client.SendAsync(request, ct);
+        using var res = await SendAsync("users", ct);
         res.EnsureSuccessStatusCode();
 
         var data = await res.Content.ReadFromJsonAsync<UsersResponse>(ct)
@@ -28,8 +28,7 @@ public sealed class TwitchApiClient(HttpClient client, IAccessTokenProvider toke
         {
             var url = "users?" + string.Join("&", batch.Select(id => $"id={Uri.EscapeDataString(id)}"));
 
-            using var request = await CreateRequestAsync(url, ct);
-            using var res = await client.SendAsync(request, ct);
+            using var res = await SendAsync(url, ct);
             res.EnsureSuccessStatusCode();
 
             var data = await res.Content.ReadFromJsonAsync<UsersResponse>(ct)
@@ -55,8 +54,7 @@ public sealed class TwitchApiClient(HttpClient client, IAccessTokenProvider toke
             if (!string.IsNullOrEmpty(cursor))
                 url += $"&after={Uri.EscapeDataString(cursor)}";
 
-            using var request = await CreateRequestAsync(url, ct);
-            using var res = await client.SendAsync(request, ct);
+            using var res = await SendAsync(url, ct);
             res.EnsureSuccessStatusCode();
 
             var data = await res.Content.ReadFromJsonAsync<FollowedChannelsResponse>(ct)
@@ -85,8 +83,7 @@ public sealed class TwitchApiClient(HttpClient client, IAccessTokenProvider toke
             if (!string.IsNullOrEmpty(cursor))
                 url += $"&after={Uri.EscapeDataString(cursor)}";
 
-            using var request = await CreateRequestAsync(url, ct);
-            using var res = await client.SendAsync(request, ct);
+            using var res = await SendAsync(url, ct);
             res.EnsureSuccessStatusCode();
 
             var data = await res.Content.ReadFromJsonAsync<StreamsResponse>(ct)
@@ -108,8 +105,7 @@ public sealed class TwitchApiClient(HttpClient client, IAccessTokenProvider toke
     // Null when the channel is not live right now.
     public async Task<LiveStream?> GetStreamByLoginAsync(string login, CancellationToken ct)
     {
-        using var request = await CreateRequestAsync($"streams?user_login={Uri.EscapeDataString(login)}&first=1", ct);
-        using var res = await client.SendAsync(request, ct);
+        using var res = await SendAsync($"streams?user_login={Uri.EscapeDataString(login)}&first=1", ct);
         res.EnsureSuccessStatusCode();
 
         var data = await res.Content.ReadFromJsonAsync<StreamsResponse>(ct)
@@ -118,14 +114,27 @@ public sealed class TwitchApiClient(HttpClient client, IAccessTokenProvider toke
         return data.Data.FirstOrDefault();
     }
 
-    private async Task<HttpRequestMessage> CreateRequestAsync(string url, CancellationToken ct)
+    // A 401 usually means the token was revoked before it expired: refresh it and try once more.
+    private async Task<HttpResponseMessage> SendAsync(string url, CancellationToken ct)
     {
-        var request = new HttpRequestMessage(HttpMethod.Get, url);
         var token = await tokens.GetAccessTokenAsync(ct);
+        var response = await SendWithTokenAsync(url, token, ct);
 
+        if (response.StatusCode != HttpStatusCode.Unauthorized)
+            return response;
+
+        response.Dispose();
+        token = await tokens.RefreshAccessTokenAsync(token, ct);
+
+        return await SendWithTokenAsync(url, token, ct);
+    }
+
+    private async Task<HttpResponseMessage> SendWithTokenAsync(string url, string token, CancellationToken ct)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
         request.Headers.Add("Client-Id", options.Value.ClientId);
 
-        return request;
+        return await client.SendAsync(request, ct);
     }
 }

@@ -29,14 +29,7 @@ public sealed class TokenProvider(ILogger<TokenProvider> logger, ITokenStore sto
 
                     try
                     {
-                        //STEP: refresh token
-                        var refreshed = await auth.RefreshTokenAsync(storedToken!.RefreshToken, ct);
-                        //STEP: convert token for saving
-                        var stored = StoredToken.From(refreshed, DateTimeOffset.UtcNow);
-                        //STEP: save converted token
-                        await PersistAsync(stored, ct);
-                        //STEP: return refreshed token
-                        return stored.AccessToken;
+                        return await RefreshAndPersistAsync(storedToken!, ct);
                     }
                     catch (RefreshTokenRejectedException ex)
                     {
@@ -55,6 +48,49 @@ public sealed class TokenProvider(ILogger<TokenProvider> logger, ITokenStore sto
         {
             _semaphore.Release();
         }
+    }
+
+    public async Task<string> RefreshAccessTokenAsync(string rejectedToken, CancellationToken ct)
+    {
+        await _semaphore.WaitAsync(ct);
+
+        try
+        {
+            if (_unsaved is not null)
+                await PersistAsync(_unsaved, ct);
+
+            var storedToken = _unsaved ?? await store.LoadAsync(ct)
+                ?? throw new RefreshTokenRejectedException("There is no saved Twitch token to refresh.");
+
+            // Another caller already replaced it: the refresh token is single-use, so don't spend another.
+            if (storedToken.AccessToken != rejectedToken)
+                return storedToken.AccessToken;
+
+            try
+            {
+                return await RefreshAndPersistAsync(storedToken, ct);
+            }
+            catch (RefreshTokenRejectedException ex)
+            {
+                throw new RefreshTokenRejectedException($"Twitch sign-in is no longer valid. Delete token.json to sign in again. {ex.Message}");
+            }
+        }
+        finally
+        {
+            _semaphore.Release();
+        }
+    }
+
+    private async Task<string> RefreshAndPersistAsync(StoredToken current, CancellationToken ct)
+    {
+        //STEP: refresh token
+        var refreshed = await auth.RefreshTokenAsync(current.RefreshToken, ct);
+        //STEP: convert token for saving
+        var stored = StoredToken.From(refreshed, DateTimeOffset.UtcNow);
+        //STEP: save converted token
+        await PersistAsync(stored, ct);
+        //STEP: return refreshed token
+        return stored.AccessToken;
     }
 
     private async Task<string> GetLoginToken(CancellationToken ct)

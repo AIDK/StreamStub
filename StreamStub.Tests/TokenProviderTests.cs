@@ -10,14 +10,14 @@ public class TokenProviderTests
 {
     private const string RefreshJson = """{ "access_token": "new-access", "refresh_token": "new-refresh", "expires_in": 14000, "scope": ["user:read:follows"], "token_type": "bearer" }""";
 
-    private sealed class CountingHandler(string body) : HttpMessageHandler
+    private sealed class CountingHandler(string body, HttpStatusCode status = HttpStatusCode.OK) : HttpMessageHandler
     {
         public int Calls { get; private set; }
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Calls++;
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            return Task.FromResult(new HttpResponseMessage(status)
             {
                 Content = new StringContent(body, Encoding.UTF8, "application/json")
             });
@@ -90,5 +90,42 @@ public class TokenProviderTests
 
         await provider.GetAccessTokenAsync(CancellationToken.None);
         Assert.Equal(2, store.SaveCalls); // nothing left to save
+    }
+
+    private static StoredToken Unexpired() => new()
+    {
+        AccessToken = "old-access",
+        RefreshToken = "old-refresh",
+        ExpiresAtUtc = DateTimeOffset.UtcNow.AddHours(2),
+        Scopes = ["user:read:follows"]
+    };
+
+    [Fact]
+    public async Task A_forced_refresh_replaces_a_token_that_has_not_expired_only_once()
+    {
+        var store = new FlakyStore(Unexpired(), failures: 0);
+        var handler = new CountingHandler(RefreshJson);
+        var provider = CreateProvider(store, handler);
+
+        var first = await provider.RefreshAccessTokenAsync("old-access", CancellationToken.None);
+        var second = await provider.RefreshAccessTokenAsync("old-access", CancellationToken.None); // a second caller, same 401
+
+        Assert.Equal("new-access", first);
+        Assert.Equal("new-access", second);
+        Assert.Equal("new-access", store.OnDisk!.AccessToken);
+        Assert.Equal(1, handler.Calls);
+    }
+
+    [Fact]
+    public async Task A_rejected_forced_refresh_throws_without_starting_a_login()
+    {
+        var store = new FlakyStore(Unexpired(), failures: 0);
+        var handler = new CountingHandler("""{ "message": "Invalid refresh token" }""", HttpStatusCode.BadRequest);
+        var provider = CreateProvider(store, handler);
+
+        await Assert.ThrowsAsync<RefreshTokenRejectedException>(
+            () => provider.RefreshAccessTokenAsync("old-access", CancellationToken.None));
+
+        Assert.Equal(1, handler.Calls); // no device-code request followed
     }
 }

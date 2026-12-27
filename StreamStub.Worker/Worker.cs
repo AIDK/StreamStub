@@ -12,7 +12,10 @@ public class Worker(
     LiveStateTracker tracker,
     StatusStore status) : BackgroundService
 {
+    private const int EscalateAfter = 5;
+
     private string? _userId;
+    private int _failures;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -37,9 +40,15 @@ public class Worker(
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
-            logger.LogWarning(ex, "Poll failed, will retry next tick");
+            LogPollFailure(ex);
             status.RecordPollFailure(DateTimeOffset.UtcNow, ex.Message);
             return;
+        }
+
+        if (_failures > 0)
+        {
+            logger.LogInformation("Poll recovered after {Count} failures", _failures);
+            _failures = 0;
         }
 
         var now = DateTimeOffset.UtcNow;
@@ -57,5 +66,17 @@ public class Worker(
                 logger.LogError(ex, "Failed to notify for {Streamer}", stream.UserLogin);
             }
         }
+    }
+
+    // The stack trace once per outage, then one line per poll, at error level once it has clearly not blown over.
+    private void LogPollFailure(Exception ex)
+    {
+        _failures++;
+
+        if (_failures == 1)
+            logger.LogWarning(ex, "Poll failed, will retry next tick");
+        else
+            logger.Log(_failures < EscalateAfter ? LogLevel.Warning : LogLevel.Error,
+                "Poll still failing ({Count} in a row): {Message}", _failures, ex.Message);
     }
 }

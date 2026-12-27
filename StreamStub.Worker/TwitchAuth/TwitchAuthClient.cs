@@ -50,7 +50,17 @@ public sealed class TwitchAuthClient(HttpClient client, IOptions<TwitchOptions> 
             await Task.Delay(TimeSpan.FromSeconds(device.Interval), ct);
 
             //STEP: request token
-            using var res = await client.PostAsync($"{BaseUrl}/token", form, ct);
+            HttpResponseMessage response;
+            try
+            {
+                response = await client.PostAsync($"{BaseUrl}/token", form, ct);
+            }
+            catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+            {
+                continue; // one slow answer should not throw away the code the user is typing in
+            }
+
+            using var res = response;
 
             // twitch returned a successful response so we read the response to get the Token and Scopes
             if (res.IsSuccessStatusCode)

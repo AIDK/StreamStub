@@ -24,14 +24,21 @@ builder.Services.AddHostedService<ChannelsRefresher>();
 builder.Services.Configure<TwitchOptions>(
     builder.Configuration.GetSection(TwitchOptions.SectionName));
 
-builder.Services.AddHttpClient<TwitchAuthClient>()
+// Twitch normally answers in well under a second; without this a hung request stalls polling for 100s.
+var twitchTimeout = TimeSpan.FromSeconds(15);
+
+builder.Services.AddHttpClient<TwitchAuthClient>(c => c.Timeout = twitchTimeout)
     .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
     {
         PooledConnectionLifetime = TimeSpan.FromMinutes(2),
     });
 
 builder.Services.AddHttpClient<TwitchApiClient>(
-    c => c.BaseAddress = new Uri("https://api.twitch.tv/helix/"))
+    c =>
+    {
+        c.BaseAddress = new Uri("https://api.twitch.tv/helix/");
+        c.Timeout = twitchTimeout;
+    })
     .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
     {
         PooledConnectionLifetime = TimeSpan.FromMinutes(2),
@@ -137,7 +144,7 @@ if (testPrint >= 0)
                 stream = live;
             }
         }
-        catch (HttpRequestException ex)
+        catch (Exception ex) when (ex is HttpRequestException or RefreshTokenRejectedException or TaskCanceledException)
         {
             Console.Error.WriteLine($"Could not look up {login} on Twitch: {ex.Message}");
             Environment.ExitCode = 1;
