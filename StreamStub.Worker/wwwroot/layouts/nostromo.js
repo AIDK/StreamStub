@@ -178,7 +178,6 @@
           ${liveShown.length ? `<div class="nt-live">${liveShown.map(card).join('')}</div>` : `<div class="nt-none">${emptyLive}</div>`}
           ${offShown.length ? `<h2>Not transmitting</h2><ul class="nt-off">${offShown.map(offline).join('')}</ul>` : ''}
           <h2>Transmission log</h2><div class="nt-log">${events}</div>
-          <div class="nt-fkeys" aria-label="Keyboard shortcuts"><span><kbd>P</kbd>Print next slip</span><span><kbd>G</kbd>Green</span><span><kbd>N</kbd>Night</span></div>
         </div>
       </div></div></div>
       <div class="nt-cap" aria-hidden="true">System monitoring A</div>
@@ -219,7 +218,7 @@
     document.querySelector(`[data-nt-colour="${b.dataset.ntColour}"]`).focus();   // the console was rebuilt
   });
 
-  // The drawn keys sink with the real ones; G and N change the screen colour and P prints the next slip.
+  // The drawn keys sink with the real ones. That is all the keyboard does: no key triggers an action.
   const press = (e, isDown) => {
     const key = e.key.toUpperCase();
     if (isDown) held.add(key); else held.delete(key);
@@ -231,11 +230,5 @@
   document.addEventListener('keydown', e => {
     if (!active() || e.ctrlKey || e.metaKey || e.altKey) return;
     press(e, true);
-    if (e.repeat || e.target.closest('input:not([type=checkbox]):not([type=radio]), textarea, select')) return;
-    const key = e.key.toLowerCase();
-    if (key === 'g') pickColour('green');
-    else if (key === 'n') pickColour('night');
-    // The next slip: the first live channel on screen that has not had one.
-    else if (key === 'p') document.querySelector('.nt-sig:not(.printed) button[data-print]:not(:disabled)')?.click();
   });
 })();
