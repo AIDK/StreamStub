@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using StreamStub.Worker.Notifications;
@@ -23,6 +24,7 @@ public class WorkerTests
     private sealed class FakeTokens : IAccessTokenProvider
     {
         public Task<string> GetAccessTokenAsync(CancellationToken ct) => Task.FromResult("test-token");
+        public Task<string> RefreshAccessTokenAsync(string rejectedToken, CancellationToken ct) => Task.FromResult("fresh-token");
     }
 
     // Each step answers one request; a step may throw to simulate a network failure.
@@ -58,7 +60,21 @@ public class WorkerTests
 
     private static StatusStore NewStatus() => new(TimeSpan.FromSeconds(60), true, "P");
 
-    private static StreamStub.Worker.Worker CreateWorker(RecordingSink sink, StatusStore status, params Func<HttpResponseMessage>[] steps)
+    private sealed class RecordingLogger : ILogger<StreamStub.Worker.Worker>
+    {
+        public List<(LogLevel Level, Exception? Exception)> Entries { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Entries.Add((logLevel, exception));
+    }
+
+    private static StreamStub.Worker.Worker CreateWorker(RecordingSink sink, StatusStore status, params Func<HttpResponseMessage>[] steps) =>
+        CreateWorker(sink, status, NullLogger<StreamStub.Worker.Worker>.Instance, steps);
+
+    private static StreamStub.Worker.Worker CreateWorker(RecordingSink sink, StatusStore status, ILogger<StreamStub.Worker.Worker> logger, params Func<HttpResponseMessage>[] steps)
     {
         var client = new TwitchApiClient(
             new HttpClient(new ScriptedHandler(steps)) { BaseAddress = new Uri("https://api.twitch.tv/helix/") },
@@ -66,7 +82,7 @@ public class WorkerTests
             Options.Create(new TwitchOptions { ClientId = "client" }));
 
         return new StreamStub.Worker.Worker(
-            NullLogger<StreamStub.Worker.Worker>.Instance,
+            logger,
             sink,
             client,
             new LiveStateTracker(TimeSpan.FromMinutes(30)),
@@ -169,5 +185,22 @@ public class WorkerTests
         await worker.PollOnceAsync(CancellationToken.None);
         Assert.Equal("online", status.Snapshot().State);
         Assert.Null(status.Snapshot().LastError);
+    }
+
+    [Fact]
+    public async Task Repeat_failures_log_one_line_then_escalate_and_report_recovery()
+    {
+        var logger = new RecordingLogger();
+        var down = Throws(new HttpRequestException("network down"));
+        var worker = CreateWorker(new RecordingSink(), NewStatus(), logger,
+            Ok(UserJson), down, down, down, down, down, Ok(StreamsJson()), down);
+
+        for (var i = 0; i < 7; i++)
+            await worker.PollOnceAsync(CancellationToken.None);
+
+        Assert.Equal(
+            [LogLevel.Warning, LogLevel.Warning, LogLevel.Warning, LogLevel.Warning, LogLevel.Error, LogLevel.Information, LogLevel.Warning],
+            logger.Entries.Select(e => e.Level));
+        Assert.Equal([true, false, false, false, false, false, true], logger.Entries.Select(e => e.Exception is not null));
     }
 }

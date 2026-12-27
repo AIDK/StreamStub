@@ -10,6 +10,7 @@ public sealed class ChannelsRefresher(ILogger<ChannelsRefresher> logger, TwitchA
     internal static readonly TimeSpan RetryInterval = TimeSpan.FromMinutes(1);
 
     private string? _userId;
+    private bool _failing;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -31,9 +32,17 @@ public sealed class ChannelsRefresher(ILogger<ChannelsRefresher> logger, TwitchA
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
-            logger.LogWarning(ex, "Could not load the followed channels for the web page, will retry");
+            // The stack trace once per outage; this retries every minute.
+            if (_failing)
+                logger.LogWarning("Still could not load the followed channels: {Message}", ex.Message);
+            else
+                logger.LogWarning(ex, "Could not load the followed channels for the web page, will retry");
+
+            _failing = true;
             return false;
         }
+
+        _failing = false;
 
         // Avatars are decoration: without them the page falls back to initials.
         Dictionary<string, string>? avatars = null;

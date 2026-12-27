@@ -17,6 +17,7 @@ public class ChannelsRefresherTests
     private sealed class FakeTokens : IAccessTokenProvider
     {
         public Task<string> GetAccessTokenAsync(CancellationToken ct) => Task.FromResult("t");
+        public Task<string> RefreshAccessTokenAsync(string rejectedToken, CancellationToken ct) => Task.FromResult("fresh-token");
     }
 
     private sealed class ScriptedHandler(params Func<HttpResponseMessage>[] steps) : HttpMessageHandler

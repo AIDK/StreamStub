@@ -15,10 +15,14 @@ public class TwitchApiClientTests
     private sealed class FakeTokens : IAccessTokenProvider
     {
         public Task<string> GetAccessTokenAsync(CancellationToken ct) => Task.FromResult("test-token");
+        public Task<string> RefreshAccessTokenAsync(string rejectedToken, CancellationToken ct) => Task.FromResult("fresh-token");
     }
 
     private sealed class FakeHandler(HttpStatusCode status, params string[] bodies) : HttpMessageHandler
     {
+        // How many requests get a 401 before the configured status applies.
+        public int Rejections { get; set; }
+
         private readonly Queue<string> _bodies = new(bodies);
 
         public List<Uri> Uris { get; } = [];
@@ -30,6 +34,9 @@ public class TwitchApiClientTests
             Uris.Add(request.RequestUri!);
             Authorizations.Add(request.Headers.Authorization?.ToString());
             ClientIds.Add(request.Headers.TryGetValues("Client-Id", out var values) ? values.Single() : null);
+
+            if (Rejections-- > 0)
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized));
 
             var response = new HttpResponseMessage(status)
             {
@@ -89,10 +96,25 @@ public class TwitchApiClientTests
     [Fact]
     public async Task A_rejected_request_throws_instead_of_returning_data()
     {
-        var handler = new FakeHandler(HttpStatusCode.Unauthorized, """{ "status": 401, "message": "Invalid OAuth token" }""");
+        const string Invalid = """{ "status": 401, "message": "Invalid OAuth token" }""";
+        var handler = new FakeHandler(HttpStatusCode.Unauthorized, Invalid, Invalid);
 
         await Assert.ThrowsAsync<HttpRequestException>(
             () => CreateClient(handler).GetFollowedChannelsAsync("42", CancellationToken.None));
+
+        Assert.Equal(2, handler.Uris.Count); // retried once, no more
+    }
+
+    [Fact]
+    public async Task A_401_is_retried_once_with_a_refreshed_token()
+    {
+        var handler = new FakeHandler(HttpStatusCode.OK, """{ "data": [], "pagination": {} }""") { Rejections = 1 };
+
+        var streams = await CreateClient(handler).GetFollowedStreamsAsync("42", CancellationToken.None);
+
+        Assert.Empty(streams);
+        Assert.Equal(["Bearer test-token", "Bearer fresh-token"], handler.Authorizations);
+        Assert.Equal(handler.Uris[0], handler.Uris[1]);
     }
 
     private static string Stream(string id, string login) => $$"""

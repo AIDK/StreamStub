@@ -12,7 +12,7 @@ StreamStub watches the Twitch streamers you follow and prints a "stub" when one 
 - A failed poll (network error, timeout, Twitch outage) is logged and skipped. It never changes the tracked state, so an outage cannot cause a flood of repeat announcements.
 - Announcements go through an `INotificationSink`. The sinks are `ConsoleSink`, `PrinterSink` and `WebFeedSink` (which feeds the status page).
 
-Authentication uses Twitch's device-code flow with a public client, so there is no client secret. The access token is refreshed automatically, and you only log in again if the refresh token stops working.
+Authentication uses Twitch's device-code flow with a public client, so there is no client secret. The access token is refreshed automatically, and you only log in again if the refresh token stops working. If Twitch revokes a token early, StreamStub refreshes it and retries; if that is refused too, the error tells you to delete `token.json` and sign in again.
 
 ## Status page
 
@@ -241,7 +241,6 @@ The tests cover the live-state logic (baseline, cooldown, outages), the Twitch A
 
 - Try the slips on a real receipt printer, then tune the threshold, feed and cut
 - Save the tracker's state to disk, so a restart does not forget who was recently live
-- Recover automatically when Twitch revokes an access token early
 - Move the poll interval and cooldown into configuration
 - Fail at startup with a clear message when the Client ID is missing
 
