@@ -53,6 +53,12 @@ A Windows XP style desktop: live streamers are app windows, offline channels are
 
 <img src="docs/dashboard/desktop.png" width="500" alt="Desktop layout">
 
+### Nostromo
+
+A sci-fi ship console: the channels are on a CRT screen, side monitors show the counts and the printer, and each live channel is a blip on the motion scanner beside the keyboard. The screen comes in Green (shown) and Night, switchable with the buttons on the console or the `G` and `N` keys (`?palette=night` in the address), and `P` prints the next slip. Nostromo has its own Christmas and New Year looks.
+
+<img src="docs/dashboard/nostromo.png" width="500" alt="Nostromo layout, Green screen">
+
 ## Requirements
 
 - The [.NET 10 SDK](https://dotnet.microsoft.com/download)
