@@ -1,0 +1,103 @@
+/* Pop layout. Everything is scoped to <html data-layout="pop">; each palette only sets variables.
+   --m/--m2 are the headline gradient, --b1/--b2 the print button, --y the LIVE! starburst. */
+html[data-layout=pop]{--bg:#0d0b1a;--card:#191631;--tx:#fff;--dim:#c3bfe0;--m:#ff3d9a;--m2:#ffd83d;--b1:#ff3d9a;--b2:#ff8a3d;--bt:#16081a;--y:#ffd83d;--g1:#ff3d9a33;--g2:#27d7ff22;--chip:#ffffff14;--bub:#fff;--bubt:#16132b;--strip:#07060f;--stt:#c3bfe0;--ring:#fff;--sh:none}
+html[data-palette=ember][data-layout=pop]{--bg:#1a0e0c;--card:#2a1713;--tx:#fff6ee;--dim:#dfc3b6;--m:#ff6a3d;--m2:#ffe14d;--b1:#ff6a3d;--b2:#ffb02e;--bt:#2a120c;--y:#ffe14d;--g1:#ff6a3d30;--g2:#ffb02e1c;--bub:#fff1e0;--bubt:#2a120c;--strip:#0f0706;--stt:#dfc3b6;--ring:#fff1e0}
+html[data-palette=mint][data-layout=pop]{--bg:#06191a;--card:#0f2c2d;--tx:#f0fffa;--dim:#aed6cf;--m:#2be3b0;--m2:#a8ff5e;--b1:#2be3b0;--b2:#a8ff5e;--bt:#06251f;--y:#ffe14d;--g1:#2be3b030;--g2:#4d8dff1f;--bub:#e8fff8;--bubt:#08302b;--strip:#031011;--stt:#aed6cf;--ring:#e8fff8}
+html[data-palette=candy][data-layout=pop]{--bg:#f2eeff;--card:#fff;--tx:#1a1540;--dim:#514c7c;--m:#d6247a;--m2:#5a49e0;--b1:#c81e70;--b2:#5a49e0;--bt:#fff;--y:#ffd23d;--g1:#ff4fa333;--g2:#6a5cff2b;--chip:#1a154012;--bub:#1a1540;--bubt:#fff;--strip:#1a1540;--stt:#d6d1f8;--sh:0 14px 34px #6a5cff22}
+
+[data-layout=pop] body{background:radial-gradient(900px 500px at 85% -10%,var(--g1),#0000 60%),radial-gradient(800px 500px at 0% 10%,var(--g2),#0000 60%),var(--bg);color:var(--tx);font-family:Outfit,"Segoe UI",system-ui,sans-serif}
+[data-layout=pop] nav{background:none;border-bottom:0;max-width:1240px;margin:0 auto;padding:22px 28px 0}
+[data-layout=pop] .brand{font:800 24px "Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
+[data-layout=pop] .stat,[data-layout=pop] .gear{background:var(--chip)}
+[data-layout=pop] .gear:hover,[data-layout=pop] .gear[aria-expanded=true]{background:color-mix(in srgb,var(--tx) 18%,transparent)}
+[data-layout=pop] .stat{font-size:14px}
+[data-layout=pop] :focus-visible{outline-color:var(--tx)}
+[data-layout=pop] #settings :focus-visible{outline-color:#a855f7}
+[data-layout=pop] .wrap{max-width:1240px;padding-bottom:100px}
+[data-layout=pop] .banner{background:#7f1d1d;color:#fff}
+[data-layout=pop] .banner.wait{background:#78350f}
+[data-layout=pop] h1{font:800 clamp(38px,6vw,72px)/1 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif;font-stretch:80%;letter-spacing:-.02em;margin:26px 0 22px}
+[data-layout=pop] h1 em{font-style:normal;background:linear-gradient(90deg,var(--m),var(--m2));-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-layout=pop] h2{font:800 28px "Bricolage Grotesque","Segoe UI",system-ui,sans-serif;margin:10px 0 18px;justify-content:flex-start}
+[data-layout=pop] h2 span{font:500 14px Outfit,"Segoe UI",system-ui,sans-serif;color:var(--dim)}
+[data-layout=pop] section{margin-bottom:44px}
+[data-layout=pop] .bar{display:flex;justify-content:flex-end;margin-bottom:16px}
+[data-layout=pop] .tools label{color:var(--dim);font-size:14px}
+[data-layout=pop] .tools input[type=search]{background:var(--chip);border-color:transparent;border-radius:99px;padding:8px 16px;font-size:15px;color:var(--tx);width:230px}
+[data-layout=pop] .tools input[type=search]::placeholder{color:var(--dim)}
+[data-layout=pop] .tools input[type=search]:focus{border-color:var(--m)}
+[data-layout=pop] .tools input[type=checkbox]{accent-color:var(--m)}
+[data-layout=pop] .empty{color:var(--dim);font-size:16px;border-color:color-mix(in srgb,var(--dim) 45%,transparent);border-radius:24px}
+
+.counts{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.counts span{background:var(--chip);border-radius:99px;padding:8px 16px;font-size:15px;color:var(--dim)}
+.counts b{color:var(--tx);font-size:18px;margin-right:6px}
+
+.pps{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px}
+.pp{position:relative;isolation:isolate;display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--card);color:var(--tx);text-decoration:none;border-radius:30px;padding:0 22px 22px;box-shadow:var(--sh);--burst:color-mix(in srgb,var(--k) 62%,var(--m))}
+@media(min-width:700px){.pp:first-child{grid-column:span 2}}
+.pp .burst{position:absolute;inset:0 0 auto;height:130px;background:var(--burst);z-index:-1}
+.pp .burst::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#0006 1.6px,#0000 2.2px) 0 0/11px 11px;-webkit-mask:linear-gradient(120deg,#000,#0000 80%);mask:linear-gradient(120deg,#000,#0000 80%)}
+.pp .burst::before{content:"";position:absolute;left:-2px;right:-2px;bottom:-1px;height:44px;background:var(--card);clip-path:polygon(0 100%,100% 100%,100% 0,0 70%);z-index:1}
+.pp .pow{position:absolute;right:16px;top:14px;background:var(--y);color:#111;font:400 26px Bangers,Impact,sans-serif;letter-spacing:.04em;padding:18px 20px;transform:rotate(8deg);clip-path:polygon(50% 0,61% 20%,82% 8%,78% 32%,100% 38%,82% 55%,96% 78%,72% 72%,64% 98%,50% 80%,36% 98%,28% 72%,4% 78%,18% 55%,0 38%,22% 32%,18% 8%,39% 20%)}
+/* The wrapper is not clipped, so holiday hats can sit on top of the round photo. */
+.pp .face{position:relative;align-self:flex-start;margin-top:34px;transform:rotate(-4deg)}
+.pp .ph{display:grid;place-items:center;width:112px;height:112px;border-radius:50%;overflow:hidden;border:5px solid var(--ring);box-shadow:0 10px 24px #0006;font-size:34px;font-weight:700;color:#fff}
+.pp .ph img,.po .p img{display:block;width:100%;height:100%;object-fit:cover}
+.pp .n{font:800 32px/1.05 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif;margin:16px 0 6px;overflow-wrap:anywhere}
+.pp .g{font-size:16px;color:var(--dim)}
+.pp .say{position:relative;background:var(--bub);color:var(--bubt);border-radius:18px;padding:12px 16px;margin:18px 0 16px}
+.pp .say::after{content:"";position:absolute;left:34px;top:-9px;border:10px solid #0000;border-top:0;border-bottom-color:var(--bub)}
+.pp .say p{font-size:17px;line-height:1.4;font-weight:500;height:2.8em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.pp .slip{font-size:14px;color:var(--dim);margin-bottom:8px}
+.pp .bot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto}
+.pp .vw{font:800 34px "Bricolage Grotesque","Segoe UI",system-ui,sans-serif;color:var(--tx);margin:0}
+.pp .vw small{display:block;font:500 14px Outfit,"Segoe UI",system-ui,sans-serif;color:var(--dim)}
+.pp .pb{width:auto;min-width:0;margin:0;border:0;border-radius:99px;padding:13px 22px;font-size:16px;font-weight:700;background:linear-gradient(90deg,var(--b1),var(--b2));color:var(--bt)}
+.pp .pb:hover:not(:disabled){background:linear-gradient(90deg,var(--b1),var(--b2));filter:brightness(1.1)}
+/* Already printed: the button steps back, but still works. */
+.pp.had .pb,.pp.had .pb:hover:not(:disabled),.pp .pb:disabled{background:var(--chip);color:var(--tx)}
+.pp .pb:disabled{opacity:.75}
+.pp .pb.done{opacity:1}
+.pp .pb.fail,.pp .pb.fail:hover:not(:disabled){background:#b91c1c;color:#fff;overflow-wrap:anywhere}
+
+.pos{display:flex;flex-wrap:wrap;gap:12px}
+.po{display:flex;gap:10px;align-items:center;min-width:0;background:var(--chip);border-radius:99px;padding:6px 20px 6px 6px;font-size:17px;color:var(--tx);text-decoration:none}
+.po .m{min-width:0;overflow-wrap:anywhere}
+.po small{display:block;font-size:13px;color:var(--dim)}
+.po .p{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;font-size:13px;font-weight:700;color:#fff;filter:grayscale(.8);opacity:.75}
+
+.ev{display:flex;gap:16px;padding:11px 0;border-top:1px solid color-mix(in srgb,var(--dim) 28%,transparent);font-size:16px;line-height:1.45}
+.ev time{flex:none;min-width:50px;white-space:nowrap;color:var(--dim)}
+.ev>span{min-width:0;overflow-wrap:anywhere}
+.ev .dim{color:var(--dim)}
+
+.ft{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;gap:8px 28px;flex-wrap:wrap;padding:13px 28px;background:var(--strip);color:var(--stt);font-size:15px}
+.ft b{color:#fff}
+.ft .err{color:#fca5a5}.ft .wait{color:#fcd34d}
+
+/* Holiday looks: the palette stays; the bursts, starburst and photos dress up. */
+html.xmas[data-layout=pop]{--y:#fff}
+html.newyear[data-layout=pop]{--y:#f5c451}
+.xmas .pp{--burst:#c1121f}
+.xmas .pp:nth-child(even){--burst:#137a3a}
+.xmas .pp .burst::after{background:radial-gradient(circle,#fff 2px,#0000 2.8px) 0 0/22px 22px,radial-gradient(circle,#ffffffaa 1.2px,#0000 2px) 11px 11px/22px 22px}
+.xmas .pp .pow{color:#c1121f}
+.xmas .pp .ph{border-color:#fff;box-shadow:0 0 0 4px #c1121f,0 0 0 8px #137a3a,0 10px 24px #0006}
+/* Santa hat: drawn in one piece and tilted over the top of the photo. */
+.xmas .pp .face::before{content:"";position:absolute;z-index:1;left:22px;top:-34px;width:96px;height:56px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 56'%3E%3Cpath d='M14 44C18 18 38 4 56 8c14 3 22 14 28 30l-12 2-6-14-2 22z' fill='%23d5141f'/%3E%3Crect x='8' y='39' width='64' height='14' rx='7' fill='%23fff'/%3E%3Ccircle cx='82' cy='40' r='10' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 3px #0006)}
+/* New Year: gold rays behind, a striped party hat on the photo. */
+.newyear .pp{--burst:#2b2f7a}
+.newyear .pp:nth-child(even){--burst:#5b2170}
+.newyear .pp .burst::after{background:repeating-conic-gradient(from 0deg at 72% 45%,#fde68a55 0 4deg,#0000 4deg 15deg)}
+.newyear .pp .ph{border-color:#fde68a;box-shadow:0 0 0 4px #d4a017,0 10px 24px #0006}
+.newyear .pp .face::before{content:"";position:absolute;z-index:1;left:34px;top:-36px;width:44px;height:48px;background:repeating-linear-gradient(-28deg,#f5c451 0 8px,#fff6cf 8px 14px);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.newyear .pp .face::after{content:"";position:absolute;z-index:1;left:49px;top:-43px;width:14px;height:14px;border-radius:50%;background:#fde68a;box-shadow:0 0 10px #f5c451}
+.xmas[data-layout=pop] .greet,.newyear[data-layout=pop] .greet{color:var(--tx);text-shadow:none;font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
+.xmas[data-layout=pop] .greet small,.newyear[data-layout=pop] .greet small{color:var(--dim);font-family:Outfit,"Segoe UI",system-ui,sans-serif}
+/* White snow and pale confetti vanish on the lavender page. */
+.xmas[data-palette=candy] #snow i{color:#5a49e0;opacity:.55}
+.newyear[data-palette=candy] #party .confetti{box-shadow:0 0 0 1px #1a154055}
+
+@media(max-width:820px){[data-layout=pop] nav{padding:16px 16px 0}.ft{position:static;margin:0 -16px -100px;padding:12px 16px}}
+@media(prefers-reduced-motion:reduce){[data-layout=pop] .dot,[data-layout=pop] .new{animation:none}}

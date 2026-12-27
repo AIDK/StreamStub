@@ -25,7 +25,7 @@ While StreamStub runs it serves a live status page at <http://127.0.0.1:5080/>. 
 
 ## Dashboard layouts
 
-The gear button in the status page's header switches the layout and, for layouts that have them, the colour palette. The page changes at once and keeps updating, and the browser remembers the choice. `?layout=badges&palette=sunset` in the address overrides it for that visit. On 25 December and 1 January every layout puts on a holiday look, keeping the layout and palette you chose. `?theme=xmas`, `?theme=newyear` or `?theme=default` forces one on or off.
+The gear button in the status page's header switches the layout and, for layouts that have them, the colour palette. The page changes at once and keeps updating, and the browser remembers the choice. `?layout=pop&palette=candy` in the address overrides it for that visit. On 25 December and 1 January every layout puts on a holiday look, keeping the layout and palette you chose. `?theme=xmas`, `?theme=newyear` or `?theme=default` forces one on or off.
 
 The screenshots use made-up channels.
 
@@ -39,11 +39,21 @@ The screenshots use made-up channels.
 | **Badges: Slate** | **Badges: Sunset** |
 | ![Badges layout, Slate palette](docs/dashboard/badges-slate.png) | ![Badges layout, Sunset palette](docs/dashboard/badges-sunset.png) |
 
+| Pop: Neon | Pop: Ember |
+| --- | --- |
+| ![Pop layout, Neon palette](docs/dashboard/pop-neon.png) | ![Pop layout, Ember palette](docs/dashboard/pop-ember.png) |
+| **Pop: Mint** | **Pop: Candy** |
+| ![Pop layout, Mint palette](docs/dashboard/pop-mint.png) | ![Pop layout, Candy palette](docs/dashboard/pop-candy.png) |
+
 | Christmas: Classic | Christmas: Badges |
 | --- | --- |
 | ![Classic layout at Christmas](docs/dashboard/classic-xmas.png) | ![Badges layout at Christmas](docs/dashboard/badges-xmas.png) |
 | **New Year: Classic** | **New Year: Badges** |
 | ![Classic layout at New Year](docs/dashboard/classic-newyear.png) | ![Badges layout at New Year](docs/dashboard/badges-newyear.png) |
+
+| Christmas: Pop | New Year: Pop |
+| --- | --- |
+| ![Pop layout at Christmas](docs/dashboard/pop-xmas.png) | ![Pop layout at New Year](docs/dashboard/pop-newyear.png) |
 
 ## Requirements
 
