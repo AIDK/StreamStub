@@ -1,0 +1,72 @@
+/* Badges layout. Everything is scoped to <html data-layout="badges">; each palette only sets variables.
+   --strap is the lanyard, --title is text on the desk, --ink is text on a pass. */
+html[data-layout=badges]{--bg:#101b33;--card:#fbf6ea;--ink:#14213d;--strap:#f2a900;--tag:#14213d;--tagt:#fbf6ea;--title:#fff;--sub:#9fb0d3;--mute:#55627f;--strip:#0a1226;--strong:#fff;--head:Fraunces,Georgia,serif}
+html[data-palette=blush][data-layout=badges]{--bg:#f6dfe4;--card:#fff;--ink:#3b1738;--strap:#e8336d;--tag:#c81e58;--tagt:#fff;--title:#3b1738;--sub:#7d4a6d;--mute:#7a4c6e;--strip:#3b1738}
+html[data-palette=slate][data-layout=badges]{--bg:#202327;--card:#eef0f2;--ink:#17191c;--strap:#c6f432;--tag:#17191c;--tagt:#c6f432;--sub:#9aa1a9;--mute:#5d646c;--strip:#141619;--head:"Instrument Sans","Segoe UI",system-ui,sans-serif}
+html[data-palette=sunset][data-layout=badges]{--bg:#c8512c;--card:#fff4df;--ink:#0f3a3d;--strap:#0f3a3d;--tag:#0f3a3d;--tagt:#fff4df;--title:#fff4df;--sub:#ffe8d6;--mute:#4d6d6e;--strip:#7e2f14}
+
+[data-layout=badges] body{background:var(--bg);color:var(--title);font-family:"Instrument Sans","Segoe UI",system-ui,sans-serif}
+[data-layout=badges] nav{border-bottom:0;max-width:1200px;margin:0 auto;padding:24px 28px 0}
+[data-layout=badges] .brand{font:800 26px var(--head)}
+[data-layout=badges] .stat,[data-layout=badges] .gear{background:color-mix(in srgb,var(--title) 10%,transparent)}
+[data-layout=badges] .gear:hover,[data-layout=badges] .gear[aria-expanded=true]{background:color-mix(in srgb,var(--title) 22%,transparent)}
+[data-layout=badges] :focus-visible{outline-color:var(--title)}
+[data-layout=badges] #settings :focus-visible{outline-color:#a855f7}
+[data-layout=badges] .wrap{max-width:1200px;padding-bottom:110px}
+[data-layout=badges] .banner{background:#7f1d1d;color:#fff}
+[data-layout=badges] .banner.wait{background:#78350f}
+[data-layout=badges] h2{font:800 34px var(--head);margin:8px 0 24px}
+[data-layout=badges] h2 span{font:400 13px "Instrument Sans","Segoe UI",system-ui,sans-serif;color:var(--sub)}
+[data-layout=badges] section{margin-bottom:40px}
+/* Room for the first row's straps under the heading. */
+[data-layout=badges] .hang h2{margin-bottom:54px}
+[data-layout=badges] .tools{font-family:"Instrument Sans","Segoe UI",system-ui,sans-serif;font-weight:400}
+[data-layout=badges] .tools label{color:var(--sub)}
+[data-layout=badges] .tools input[type=search]{background:color-mix(in srgb,var(--title) 9%,transparent);border-color:color-mix(in srgb,var(--title) 28%,transparent);color:var(--title)}
+[data-layout=badges] .tools input[type=search]::placeholder{color:var(--sub)}
+[data-layout=badges] .tools input[type=search]:focus{border-color:var(--title)}
+[data-layout=badges] .tools input[type=checkbox]{accent-color:var(--strap)}
+[data-layout=badges] .empty{color:var(--sub);border-color:color-mix(in srgb,var(--sub) 45%,transparent)}
+
+/* The row gap holds the next row's straps. */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:68px 26px}
+.bd{position:relative;display:flex;flex-direction:column;background:var(--card);color:var(--ink);text-decoration:none;border-radius:16px;padding:30px 18px 18px;text-align:center;transform:rotate(var(--r));transform-origin:50% -20px;box-shadow:0 20px 30px #0006;min-width:0}
+.bd::before{content:"";position:absolute;top:10px;left:50%;width:54px;height:10px;margin-left:-27px;border-radius:5px;background:var(--bg);z-index:1;box-shadow:inset 0 2px 3px #000a}
+.bd::after{content:"";position:absolute;top:-34px;left:50%;width:14px;height:48px;margin-left:-7px;background:var(--strap)}
+/* Its own entrance: the shared .new animation would end on transform:none and straighten the pass. */
+.bd.new{animation:hang .6s ease both}
+@keyframes hang{from{opacity:0;transform:rotate(calc(var(--r) * -3))}to{opacity:1;transform:rotate(var(--r))}}
+.bd .ph{display:grid;place-items:center;flex:none;width:150px;height:150px;border-radius:50%;overflow:hidden;margin:14px auto 18px;font-size:42px;font-weight:700;color:#ffffffcc;box-shadow:0 0 0 4px var(--card),0 0 0 7px var(--ink)}
+.bd .ph img,.off .p img{display:block;width:100%;height:100%;object-fit:cover}
+.bd .n{font:800 25px/1.1 var(--head);overflow-wrap:anywhere}
+.bd .g{font-size:14px;color:var(--mute);margin-top:6px}
+.bd .tt{font-size:13.5px;line-height:1.4;color:var(--mute);margin-top:8px;min-height:2.8em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.bd .on{align-self:center;background:var(--tag);color:var(--tagt);font-weight:700;font-size:13px;padding:3px 12px;border-radius:99px;margin-top:12px}
+.bd .watch{display:flex;justify-content:space-between;border-top:2px dashed color-mix(in srgb,var(--ink) 27%,transparent);margin-top:14px;padding-top:10px;font-size:14px}
+.bd .slip{font-size:12.5px;color:var(--mute);margin-top:8px}
+/* Pinned to the bottom so buttons line up across a row. */
+.bd .pb,[data-layout=badges] .bd .pb:hover:not(:disabled){background:var(--ink);color:var(--card);border:0;border-radius:10px;padding:10px;font-size:14px;font-weight:700}
+.bd .pb{margin-top:auto}
+.bd .watch+.pb{margin-top:12px}
+.bd .slip+.pb{margin-top:8px}
+.bd .pb:hover:not(:disabled){filter:brightness(1.25)}
+.bd .pb:disabled,.bd .pb.done,.bd .pb.fail{background:transparent;color:var(--mute);border:1.5px dashed var(--mute);opacity:1}
+.bd .pb.fail{color:#b91c1c;border-color:#b91c1c}
+.bd .pb.fail:hover:not(:disabled){background:transparent;color:#b91c1c}
+
+.rest{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 26px}
+.off{display:flex;gap:12px;align-items:center;padding:8px 0;min-width:0;color:var(--title);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--sub) 30%,transparent)}
+.off>div:last-child{min-width:0;overflow-wrap:anywhere}
+.off .p{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;font-size:12px;font-weight:700;color:#ffffffcc;filter:grayscale(.9);opacity:.75}
+.off small{display:block;font-size:13px;color:var(--sub)}
+
+.go{display:flex;gap:16px;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--sub) 30%,transparent);font-size:15px;line-height:1.45}
+.go time{flex:none;min-width:48px;white-space:nowrap;color:var(--sub)}
+.go>span{min-width:0;overflow-wrap:anywhere}
+.go .dim{color:var(--sub)}
+
+.strip{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;gap:8px 28px;flex-wrap:wrap;padding:12px 28px;background:var(--strip);color:#d8dcea;font-size:14px}
+.strip b{color:var(--strong)}
+.strip .err{color:#fca5a5}.strip .wait{color:#fcd34d}
+@media(max-width:820px){[data-layout=badges] nav{padding:16px 16px 0}.strip{position:static;margin:0 -16px -110px;padding:12px 16px}}
+@media(prefers-reduced-motion:reduce){.bd.new{animation:none}[data-layout=badges] .dot,[data-layout=badges] .new:not(.bd){animation:none}}
