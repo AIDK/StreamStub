@@ -1,6 +1,8 @@
 // Layout registry and the user's layout/palette choice.
 // To add a layout: create layouts/<id>.js that calls registerLayout() (plus layouts/<id>.css if it needs one),
 // and include both in index.html. The settings panel picks it up from the registry.
+// Each layout also styles its own holiday looks, under <html class="xmas"> and <html class="newyear">.
+// The snow, confetti and greeting are shared, so the stylesheet only has to make them fit its colours.
 const LAYOUTS = [];
 
 // { id, name, palettes: [{ id, name, swatch: [background, accent] }], render(model) -> HTML for #app }
@@ -26,11 +28,6 @@ function chosenView() {
   const layout = findLayout(urlView.get('layout')) || findLayout(savedView.layout) || LAYOUTS[0];
   const palette = findPalette(layout, urlView.get('palette')) || findPalette(layout, savedView.palettes[layout.id]) || layout.palettes[0];
   return { layout, palette };
-}
-
-// Christmas and New Year are designed around the Classic layout, so on their dates they replace the choice.
-function effectiveView(theme) {
-  return theme ? { layout: LAYOUTS[0], palette: undefined } : chosenView();
 }
 
 // Sets the attributes the layout stylesheets key off.

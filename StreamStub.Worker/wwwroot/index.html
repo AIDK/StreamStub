@@ -23,7 +23,7 @@ if (initialTheme) document.documentElement.classList.add(initialTheme);
 <script src="/views.js"></script>
 <script src="/layouts/classic.js"></script>
 <script src="/layouts/badges.js"></script>
-<script>markView(effectiveView(initialTheme));</script>
+<script>markView(chosenView());</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#0f1117;color:#e8e8ef;-webkit-font-smoothing:antialiased;min-height:100vh}
@@ -165,7 +165,6 @@ section{margin-bottom:30px}
 #settings label:has(:checked){background:#ffffff17;font-weight:600}
 #settings input{accent-color:#a855f7}
 #settings .sw{width:18px;height:18px;border-radius:50%;margin-left:auto;border:1px solid #ffffff44}
-#settings p{font-size:12.5px;line-height:1.45;color:#fde68a;margin-bottom:12px}
 :focus-visible{outline:2px solid #a855f7;outline-offset:2px}
 @media(max-width:820px){#settings{right:16px}}
 </style>
@@ -284,14 +283,13 @@ function renderSettings() {
   const { layout, palette } = chosenView();
   const option = (kind, item, current) => `<label><input type="radio" name="${kind}" value="${item.id}" ${current && item.id === current.id ? 'checked' : ''}>${item.name}${
     item.swatch ? `<span class="sw" style="background:linear-gradient(135deg,${item.swatch[0]} 50%,${item.swatch[1]} 50%)"></span>` : ''}</label>`;
-  const note = theme ? `<p>A holiday theme is on today. Your choice is saved and comes back when it ends.</p>` : '';
   const palettes = layout.palettes.length
     ? `<fieldset><legend>Palette</legend>${layout.palettes.map(p => option('palette', p, palette)).join('')}</fieldset>` : '';
-  $('#settings').innerHTML = `${note}<fieldset><legend>Layout</legend>${LAYOUTS.map(l => option('layout', l, layout)).join('')}</fieldset>${palettes}`;
+  $('#settings').innerHTML = `<fieldset><legend>Layout</legend>${LAYOUTS.map(l => option('layout', l, layout)).join('')}</fieldset>${palettes}`;
 }
 
 function applyView() {
-  markView(effectiveView(theme));
+  markView(chosenView());
   renderSettings();
   render();
 }
@@ -395,7 +393,7 @@ function render() {
   const keep = document.activeElement && document.activeElement.id === 'q';
   const pos = keep ? document.activeElement.selectionStart : 0;
 
-  $('#app').innerHTML = effectiveView(theme).layout.render({
+  $('#app').innerHTML = chosenView().layout.render({
     s, banner, statusTile, tools, emptyLive, liveShown, offShown, isFresh,
     isFreshEvent: s.events.length > 0 && isFreshEvent(s.events[0]),
   });
