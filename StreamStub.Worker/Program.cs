@@ -1,6 +1,7 @@
 using StreamStub.Worker;
 using StreamStub.Worker.Notifications;
 using StreamStub.Worker.Printing;
+using StreamStub.Worker.Setup;
 using StreamStub.Worker.Tracking;
 using StreamStub.Worker.TwitchApi;
 using StreamStub.Worker.TwitchAuth;
@@ -8,18 +9,37 @@ using StreamStub.Worker.Web;
 
 // A published copy carries its web page next to the exe; under dotnet run the project folder's wwwroot is found as usual.
 var publishedWebRoot = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+var published = Directory.Exists(publishedWebRoot);
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
     Args = args,
-    WebRootPath = Directory.Exists(publishedWebRoot) ? publishedWebRoot : null,
+    WebRootPath = published ? publishedWebRoot : null,
+    // So a published copy reads the settings next to the exe, wherever it is started from.
+    ContentRootPath = published ? AppContext.BaseDirectory : null,
 });
+
+// First run: ask for what is missing before anything reads it. Not under dotnet run (Development),
+// which does not read the file this writes; user-secrets are the place there.
+var settingsFile = Path.Combine(AppContext.BaseDirectory, FirstRunSetup.FileName);
+if (!builder.Environment.IsDevelopment() && !Console.IsInputRedirected)
+    FirstRunSetup.Run(builder.Configuration, settingsFile, Console.In, Console.Out);
+
+var missingClientId = string.IsNullOrWhiteSpace(builder.Configuration[$"{TwitchOptions.SectionName}:{nameof(TwitchOptions.ClientId)}"])
+    ? "Twitch Client ID is missing, so StreamStub cannot check who is live. " + (builder.Environment.IsDevelopment()
+        ? "From the StreamStub.Worker folder run: dotnet user-secrets set \"Twitch:ClientId\" \"<your client id>\", then restart."
+        : $"Set Twitch:ClientId in {settingsFile}, then restart.")
+    : null;
 
 // The page has no login, so it only listens on this computer.
 var webPort = builder.Configuration.GetValue("Web:Port", 5080);
 builder.WebHost.UseUrls($"http://127.0.0.1:{webPort}");
 
-builder.Services.AddHostedService<Worker>();
-builder.Services.AddHostedService<ChannelsRefresher>();
+// Without a Client ID every request would fail, so do not poll at all; the error is reported once below.
+if (missingClientId is null)
+{
+    builder.Services.AddHostedService<Worker>();
+    builder.Services.AddHostedService<ChannelsRefresher>();
+}
 
 builder.Services.Configure<TwitchOptions>(
     builder.Configuration.GetSection(TwitchOptions.SectionName));
@@ -124,6 +144,13 @@ if (testPrint >= 0)
 
     if (target is not null)
     {
+        if (missingClientId is not null)
+        {
+            Console.Error.WriteLine(missingClientId);
+            Environment.ExitCode = 1;
+            return;
+        }
+
         if (!TwitchLogin.TryParse(target, out var login))
         {
             Console.Error.WriteLine($"'{target}' is not a Twitch login or twitch.tv link.");
@@ -154,6 +181,12 @@ if (testPrint >= 0)
 
     await host.Services.GetRequiredService<INotificationSink>().NotifyAsync(stream, CancellationToken.None);
     return;
+}
+
+if (missingClientId is not null)
+{
+    host.Logger.LogError("{Message}", missingClientId);
+    host.Services.GetRequiredService<StatusStore>().RecordSetupError(missingClientId);
 }
 
 Console.WriteLine($"Running... open http://127.0.0.1:{webPort}/ to see the status page.");

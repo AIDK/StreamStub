@@ -378,19 +378,21 @@ function render() {
 
   const st = !connected ? 'lost' : s.state;
   const pill = {
-    starting: ['wait', 'Starting…'], online: ['', 'Listening'], error: ['err', 'Twitch unreachable'], lost: ['err', 'StreamStub not responding'],
+    starting: ['wait', 'Starting…'], online: ['', 'Listening'], error: ['err', 'Twitch unreachable'], setup: ['err', 'Setup needed'], lost: ['err', 'StreamStub not responding'],
   }[st];
   $('#pill').innerHTML = `<span class="dot ${pill[0]}"></span>${pill[1]}`;
 
   let banner = '';
   if (st === 'lost') banner = `<div class="banner"><span>⚠ <b>Lost contact with the StreamStub service.</b> This page will reconnect by itself when it is running again.</span></div>`;
   else if (st === 'error') banner = `<div class="banner"><span>⚠ <b>The last ${s.consecutiveFailures} check${s.consecutiveFailures > 1 ? 's' : ''} failed.</b> ${esc(s.lastError || '')} StreamStub keeps retrying every ${s.pollIntervalSeconds}s; go-lives are not detected until it recovers.</span></div>`;
+  else if (st === 'setup') banner = `<div class="banner"><span>⚠ <b>Setup needed.</b> ${esc(s.lastError || '')}</span></div>`;
   else if (st === 'starting') banner = `<div class="banner wait"><span>⏳ Waiting for the first check. If this is the first run, the Twitch login code is in the console window.</span></div>`;
 
   const statusTile = {
     starting: ['Starting', 'wait', 'waiting for first check'],
     online: ['Online', '', `<span data-last="${esc(s.lastPollAt)}">last check ${since(s.lastPollAt)} ago</span>`],
     error: ['Retrying', 'err', `${s.consecutiveFailures} failed check${s.consecutiveFailures > 1 ? 's' : ''}`],
+    setup: ['Setup', 'err', 'see the message above'],
     lost: ['Offline', 'err', 'service not responding'],
   }[st];
 

@@ -161,4 +161,15 @@ public class StatusStoreTests
 
         Assert.Equal("alice", store.Snapshot().Events.Single().Login);
     }
+
+    [Fact]
+    public void A_setup_error_is_shown_as_its_own_state()
+    {
+        var store = NewStore();
+
+        store.RecordSetupError("Client ID is missing");
+
+        Assert.Equal("setup", store.Snapshot().State);
+        Assert.Equal("Client ID is missing", store.Snapshot().LastError);
+    }
 }
