@@ -52,4 +52,17 @@ function saveChoice(kind, id) {
   if (kind === 'layout') savedView.layout = id;
   else savedView.palettes[layout.id] = id;
   try { localStorage.setItem(VIEW_KEY, JSON.stringify(savedView)); } catch { /* the choice just lasts until reload */ }
+  reportLayout();
+}
+
+// Tells the service which layout is chosen, because it prints slips to match (Aloft has its own). Only a real choice
+// counts, not a ?layout= look. One request at a time, each sending the newest choice, so quick changes end up right.
+let reporting = Promise.resolve();
+function reportLayout() {
+  reporting = reporting.then(async () => {
+    let layout = savedView.layout;
+    try { layout = JSON.parse(localStorage.getItem(VIEW_KEY))?.layout ?? layout; } catch { /* use this page's copy */ }   // another tab may have changed it
+    if (!findLayout(layout)) return;
+    await fetch('/api/layout/' + layout, { method: 'POST', headers: { 'X-StreamStub': 'layout' } });
+  }).catch(() => { /* service is down: sent again when the page reconnects */ });
 }

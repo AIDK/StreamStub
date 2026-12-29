@@ -75,6 +75,10 @@ builder.Services.AddSingleton(new StatusStore(
     printer.Mode != PrinterMode.None,
     printer.Mode == PrinterMode.Spooler ? printer.PrinterName : null));
 
+builder.Services.AddSingleton(sp => new LayoutStore(
+    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StreamStub"),
+    sp.GetRequiredService<ILogger<LayoutStore>>()));
+
 builder.Services.AddSingleton<ConsoleSink>();
 builder.Services.AddSingleton<WebFeedSink>();
 builder.Services.AddSingleton<INotificationSink>(sp =>
@@ -96,10 +100,23 @@ if (printer.Mode != PrinterMode.None)
     var style = styleArg >= 0 && styleArg + 1 < args.Length ? args[styleArg + 1] : printer.Style;
     // On 25 December and 1 January only that day's holiday styles are picked. A pinned style always wins.
     var holidays = string.IsNullOrWhiteSpace(style) && printer.Seasonal;
-    builder.Services.AddSingleton(new SlipRenderer(
-        SlipStyles.Select(style),
-        seasonal: holidays ? SlipStyles.Seasonal() : null,
-        newYear: holidays ? SlipStyles.NewYear() : null));
+    // Outside the factory, so an unknown style name stops the program at startup.
+    var styles = SlipStyles.Select(style);
+    builder.Services.AddSingleton(sp =>
+    {
+        var layout = sp.GetRequiredService<LayoutStore>();
+        return new SlipRenderer(
+            styles,
+            seasonal: holidays ? SlipStyles.Seasonal() : null,
+            newYear: holidays ? SlipStyles.NewYear() : null,
+            // Aloft has slips of its own, with holiday hats on those two days.
+            layoutSlips: string.IsNullOrWhiteSpace(style)
+                ? new LayoutSlips(() => layout.Current == "aloft",
+                    SlipStyles.Aloft(),
+                    holidays ? SlipStyles.Aloft(hat: AloftHat.Santa) : [],
+                    holidays ? SlipStyles.Aloft(hat: AloftHat.Party) : [])
+                : null);
+    });
     builder.Services.AddSingleton(new EscPosEncoder());
 
     string? previewDirectory = string.IsNullOrWhiteSpace(printer.PreviewDirectory) ? null : printer.PreviewDirectory;

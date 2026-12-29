@@ -1,0 +1,97 @@
+using SkiaSharp;
+using StreamStub.Worker.Printing;
+
+namespace StreamStub.Tests;
+
+public class AloftStyleTests
+{
+    private static readonly DateTimeOffset Started = new(2026, 3, 14, 18, 30, 0, TimeSpan.Zero);
+
+    private static Slip SampleSlip(string name = "Some Streamer", string game = "Elden Ring", string login = "some_streamer") =>
+        new(name, Started, $"https://twitch.tv/{login}", game);
+
+    private static ISlipStyle Style(string name) => SlipStyles.Select(name, TimeZoneInfo.Utc).Single();
+
+    public static TheoryData<string> Names() => new(Enum.GetValues<AloftHat>().SelectMany(hat => SlipStyles.Aloft(hat: hat)).Select(s => s.Name));
+
+    [Fact]
+    public void There_are_six_styles_and_a_hat_adds_the_holiday_to_the_name()
+    {
+        string[] names = ["aloft-islands", "aloft-storybook", "aloft-chart", "aloft-nightfall", "aloft-wanderer", "aloft-balloon"];
+
+        Assert.Equal(names, SlipStyles.Aloft().Select(s => s.Name));
+        Assert.Equal(names.Select(n => n + "-xmas"), SlipStyles.Aloft(hat: AloftHat.Santa).Select(s => s.Name));
+        Assert.Equal(names.Select(n => n + "-newyear"), SlipStyles.Aloft(hat: AloftHat.Party).Select(s => s.Name));
+    }
+
+    [Fact]
+    public void They_are_not_among_the_styles_picked_for_other_layouts()
+    {
+        Assert.DoesNotContain(SlipStyles.Select(""), s => s.Name.StartsWith("aloft"));
+    }
+
+    // These pictures run to the paper's edge, so instead of clear margins: whatever the text, the edges look the same.
+    [Theory]
+    [MemberData(nameof(Names))]
+    public void Long_text_never_reaches_the_edges(string style)
+    {
+        // Same login, so the same wanderer and ground.
+        using var usual = Style(style).Render(SampleSlip());
+
+        foreach (var slip in new[]
+        {
+            SampleSlip(new string('W', 25)),
+            SampleSlip(game: new string('x', 80)),
+            SampleSlip(game: "The Legend of Zelda: Tears of the Kingdom Collector's Edition"),
+        })
+        {
+            using var bitmap = Style(style).Render(slip);
+
+            // Above y 600 is the picture. Below it the only ink allowed at the edges is a frame, which is the same on every row.
+            for (var y = 0; y < 600; y++)
+                AssertEdgesEqual(usual, y, bitmap, y);
+
+            const int belowPicture = 740;
+            for (var y = belowPicture; y < Math.Min(usual.Height, bitmap.Height) - 120; y++)
+                AssertEdgesEqual(usual, belowPicture, bitmap, y);
+        }
+
+        static void AssertEdgesEqual(SKBitmap expected, int expectedY, SKBitmap actual, int y)
+        {
+            for (var x = 0; x < 8; x++)
+            {
+                Assert.Equal(expected.GetPixel(x, expectedY), actual.GetPixel(x, y));
+                Assert.Equal(expected.GetPixel(expected.Width - 1 - x, expectedY), actual.GetPixel(actual.Width - 1 - x, y));
+            }
+        }
+    }
+
+    // Expected values were worked out with hash() from wwwroot/index.html and the order of GUYS in aloft-art.js.
+    [Theory]
+    [InlineData("ottersignal", "The Bucket Knight")]
+    [InlineData("pixelwren", "The Mushroom")]
+    [InlineData("gravelbeard", "The Walking Kettle")]
+    [InlineData("mossyknuckles", "The Raincoat Frog")]
+    [InlineData("tinafromtuesday", "The Owl Scholar")]
+    [InlineData("brontobean", "The Fox Courier")]
+    [InlineData("ninanoclip", "The Star Cat")]
+    public void A_streamer_is_the_same_wanderer_as_on_the_dashboard(string login, string title)
+    {
+        Assert.Equal(title, AloftArt.TitleOf(AloftArt.WandererFor(login)));
+    }
+
+    [Fact]
+    public void All_eight_wanderers_can_be_drawn_in_every_hat()
+    {
+        // One login for each wanderer.
+        var logins = Enumerable.Range(0, 200).Select(i => $"login{i}").DistinctBy(AloftArt.WandererFor).ToList();
+        Assert.Equal(8, logins.Count);
+
+        foreach (var login in logins)
+        {
+            var renders = Enum.GetValues<AloftHat>().Select(hat => new AloftIslandsStyle(TimeZoneInfo.Utc, hat).Render(SampleSlip(login: login))).ToList();
+            Assert.Equal(3, renders.Select(r => Convert.ToHexString(r.Bytes)).Distinct().Count());
+            renders.ForEach(r => r.Dispose());
+        }
+    }
+}

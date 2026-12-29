@@ -2,10 +2,13 @@ using SkiaSharp;
 
 namespace StreamStub.Worker.Printing;
 
+// The slips that belong to one dashboard layout. While Active says that layout is chosen, they replace all other styles.
+public sealed record LayoutSlips(Func<bool> Active, IReadOnlyList<ISlipStyle> Everyday, IReadOnlyList<ISlipStyle> Christmas, IReadOnlyList<ISlipStyle> NewYear);
+
 // Chooses a style for each slip at random, never the same one twice in a row.
 // Holiday styles (if any) replace the everyday ones on 25 December (seasonal) and 1 January (newYear),
-// judged by the clock when the slip is picked.
-public sealed class SlipRenderer(IReadOnlyList<ISlipStyle> styles, Random? random = null, IReadOnlyList<ISlipStyle>? seasonal = null, TimeProvider? clock = null, IReadOnlyList<ISlipStyle>? newYear = null)
+// judged by the clock when the slip is picked. A dashboard layout with slips of its own replaces all of those.
+public sealed class SlipRenderer(IReadOnlyList<ISlipStyle> styles, Random? random = null, IReadOnlyList<ISlipStyle>? seasonal = null, TimeProvider? clock = null, IReadOnlyList<ISlipStyle>? newYear = null, LayoutSlips? layoutSlips = null)
 {
     // 72 mm of print width at 203 dpi.
     public const int Width = 576;
@@ -54,15 +57,19 @@ public sealed class SlipRenderer(IReadOnlyList<ISlipStyle> styles, Random? rando
         }
     }
 
-    private IReadOnlyList<ISlipStyle> TodaysPool()
+    private IReadOnlyList<ISlipStyle> TodaysPool() => layoutSlips is { Everyday.Count: > 0 } && layoutSlips.Active()
+        ? TodaysPool(layoutSlips.Everyday, layoutSlips.Christmas, layoutSlips.NewYear)
+        : TodaysPool(Styles, SeasonalStyles, NewYearStyles);
+
+    private IReadOnlyList<ISlipStyle> TodaysPool(IReadOnlyList<ISlipStyle> everyday, IReadOnlyList<ISlipStyle> christmas, IReadOnlyList<ISlipStyle> newYearsDay)
     {
-        if (SeasonalStyles.Count > 0 && IsChristmas())
-            return SeasonalStyles;
+        if (christmas.Count > 0 && IsChristmas())
+            return christmas;
 
-        if (NewYearStyles.Count > 0 && IsNewYearsDay())
-            return NewYearStyles;
+        if (newYearsDay.Count > 0 && IsNewYearsDay())
+            return newYearsDay;
 
-        return Styles;
+        return everyday;
     }
 
     private static int IndexOf(IReadOnlyList<ISlipStyle> pool, ISlipStyle style)
