@@ -13,6 +13,11 @@
     <PackageReference Include="SkiaSharp" Version="4.159.0" />
   </ItemGroup>
 
+  <!-- The Aloft slips' lettering (SIL Open Font License, see the OFL files beside the fonts). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Printing\Fonts\*.ttf" LogicalName="Fonts.%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="StreamStub.Tests" />
   </ItemGroup>

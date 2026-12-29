@@ -61,7 +61,7 @@ A sci-fi ship console: the channels are on a CRT screen, side monitors show the 
 
 ### Aloft
 
-Painted floating islands: each live streamer is a little wanderer on their own island, the printer has an island in the middle, and offline channels wait as tiles under the clouds. Click anyone to open a storybook with the stream details and the Print slip button. Shown in the Sundown sky. Wildwood and Nightfall are also available, and Aloft has its own Christmas and New Year looks, with snow or fireworks in the sky and holiday hats on the wanderers.
+Painted floating islands: each live streamer is a little wanderer on their own island, the printer has an island in the middle, and offline channels wait as tiles under the clouds. Click anyone to open a storybook with the stream details and the Print slip button. Shown in the Sundown sky. Wildwood and Nightfall are also available, and Aloft has its own Christmas and New Year looks, with snow or fireworks in the sky and holiday hats on the wanderers. While Aloft is your layout, the printed slips match it too (see [Aloft slips](#aloft-slips)).
 
 <img src="docs/dashboard/aloft.png" width="500" alt="Aloft layout, Sundown sky">
 
@@ -165,7 +165,43 @@ Open a set to see its slips, and click a thumbnail for the full-size picture. On
 
 </details>
 
-The images are rendered from a made-up sample slip. To regenerate them after changing a style, render each style with `SlipStyles.All()` and save the bitmaps with `SlipRenderer.SavePng` into `docs/styles`.
+### Aloft slips
+
+Choose the Aloft layout on the status page and only these six styles are printed. Choose any other layout and the styles above come back. On 25 December and 1 January the wanderers wear Santa or party hats, instead of the Christmas and New Year sets taking over.
+
+| Style | Look |
+| --- | --- |
+| `aloft-islands` | The dashboard's scene: the streamer's wanderer on their own floating island |
+| `aloft-storybook` | A storybook page that tells the go-live as a tale |
+| `aloft-chart` | A sky chart with a dotted course from the printer's island to the streamer's |
+| `aloft-nightfall` | White on black, with the wanderer in a pool of light |
+| `aloft-wanderer` | A collectible card of the wanderer |
+| `aloft-balloon` | The wanderer in a hot air balloon, with the QR code as cargo |
+
+<details>
+<summary><b>Aloft, printed only while that layout is chosen (6 styles, plus holiday hats)</b></summary>
+<br>
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/styles/aloft-islands.png" width="180" alt="Aloft islands style"><br><code>aloft-islands</code></td>
+    <td align="center" valign="top"><img src="docs/styles/aloft-storybook.png" width="180" alt="Aloft storybook style"><br><code>aloft-storybook</code></td>
+    <td align="center" valign="top"><img src="docs/styles/aloft-chart.png" width="180" alt="Aloft sky chart style"><br><code>aloft-chart</code></td>
+    <td align="center" valign="top"><img src="docs/styles/aloft-nightfall.png" width="180" alt="Aloft nightfall style"><br><code>aloft-nightfall</code></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/styles/aloft-wanderer.png" width="180" alt="Aloft wanderer card style"><br><code>aloft-wanderer</code></td>
+    <td align="center" valign="top"><img src="docs/styles/aloft-balloon.png" width="180" alt="Aloft balloon style"><br><code>aloft-balloon</code></td>
+    <td align="center" valign="top"><img src="docs/styles/aloft-wanderer-xmas.png" width="180" alt="Aloft wanderer card with a Santa hat"><br><code>aloft-wanderer-xmas</code></td>
+    <td align="center" valign="top"><img src="docs/styles/aloft-islands-newyear.png" width="180" alt="Aloft islands with a party hat"><br><code>aloft-islands-newyear</code></td>
+  </tr>
+</table>
+
+</details>
+
+The page tells StreamStub which layout you picked, and StreamStub remembers it. So automatic prints match your last choice even with no browser open or after a restart. A `?layout=` in the address is only a look and does not change the slips. The wanderer is the one the streamer has on the dashboard, except when the page swaps one because two live streamers would share it.
+
+The images are rendered from made-up sample slips. To regenerate them after changing a style, render the styles in `SlipStyles` and save the bitmaps with `SlipRenderer.SavePng` into `docs/styles`.
 
 ### Printer settings
 
@@ -177,8 +213,8 @@ Configure printing in the `Printer` section:
 | `Printer:PrinterName` | `Spooler` mode: the printer's name in Windows (default `ZA-S300M (LAN)`) |
 | `Printer:OutputDirectory` | `File` mode: where the `.bin` files go (default `%LOCALAPPDATA%\StreamStub\slips`) |
 | `Printer:PreviewDirectory` | Where a PNG of each slip is saved. Defaults to the output directory in `File` mode, and is off in `Spooler` mode unless set. The file name ends in the style used |
-| `Printer:Style` | Always use one style (`newspaper`, `ticket`, `receipt`, `boardingpass`, `fortune`, `comic`, `postcard` or `retrotv`; the Christmas styles `xmas-tree`, `xmas-card` and `xmas-gift` and the New Year styles `newyear-fireworks`, `newyear-toast`, `newyear-countdown` and `newyear-confetti` can be pinned too). Empty (default) picks a random one |
-| `Printer:Seasonal` | `true` (default) prints only the three Christmas styles, picked at random, on 25 December, and only the four New Year styles on 1 January, by the computer's local date. Set `false` to keep the usual eight on those days |
+| `Printer:Style` | Always use one style (`newspaper`, `ticket`, `receipt`, `boardingpass`, `fortune`, `comic`, `postcard` or `retrotv`; the Christmas styles `xmas-tree`, `xmas-card` and `xmas-gift` and the New Year styles `newyear-fireworks`, `newyear-toast`, `newyear-countdown` and `newyear-confetti` can be pinned too, and so can the Aloft styles, with `-xmas` or `-newyear` added for the hats). A pinned style is used whatever the dashboard layout. Empty (default) picks a random one |
+| `Printer:Seasonal` | `true` (default) prints only the three Christmas styles, picked at random, on 25 December, and only the four New Year styles on 1 January, by the computer's local date. While the Aloft layout is chosen, its own slips are printed with holiday hats instead. Set `false` to keep the usual styles, without hats, on those days |
 
 The defaults in `appsettings.json` match the author's printer. Set `Printer:PrinterName` to your own printer's Windows name, or set `Printer:Mode` to `None` if you have no printer. `Spooler` mode needs Windows.
 
@@ -233,6 +269,7 @@ Git ignores that file, but it is copied into `publish\`, replacing the one there
 
 - **Client ID:** your user-secrets store, or `appsettings.Production.json` next to the exe for a published copy. It is never written to the repository.
 - **Login token:** `%LOCALAPPDATA%\StreamStub\token.json`. It is stored as plain JSON and grants read access to your follow list. Keep it private. Deleting the file makes StreamStub ask you to log in again.
+- **Dashboard layout:** `%LOCALAPPDATA%\StreamStub\layout.txt` holds the name of the layout you chose last, for matching slips to it.
 
 ## Tests
 
@@ -250,8 +287,8 @@ The tests cover the live-state logic (baseline, cooldown, outages), the Twitch A
 | `StreamStub.Worker/TwitchApi` | Typed client and models for the Twitch Helix API |
 | `StreamStub.Worker/Tracking` | `LiveStateTracker`, which decides which streams to announce |
 | `StreamStub.Worker/Notifications` | `INotificationSink`, `ConsoleSink`, `PrinterSink` and `CompositeSink` |
-| `StreamStub.Worker/Printing` | Slip model and renderer, ESC/POS encoder, file and spooler transports |
-| `StreamStub.Worker/Web` | `StatusStore`, the status endpoints and the followed-channels refresher behind the page (served from `wwwroot`; page layouts are in `wwwroot/layouts`) |
+| `StreamStub.Worker/Printing` | Slip model and renderer, ESC/POS encoder, file and spooler transports. `Fonts` holds the Aloft slips' lettering |
+| `StreamStub.Worker/Web` | `StatusStore`, `LayoutStore` (the chosen layout), the status endpoints and the followed-channels refresher behind the page (served from `wwwroot`; page layouts are in `wwwroot/layouts`) |
 | `StreamStub.Worker/Worker.cs` | The polling loop that ties these together |
 | `StreamStub.Tests` | xUnit tests |
 
@@ -263,4 +300,4 @@ The tests cover the live-state logic (baseline, cooldown, outages), the Twitch A
 
 ## Licence
 
-Released under the [MIT licence](LICENSE).
+Released under the [MIT licence](LICENSE). The Almendra and Alegreya Sans fonts in `StreamStub.Worker/Printing/Fonts` are under the SIL Open Font License, included beside them.

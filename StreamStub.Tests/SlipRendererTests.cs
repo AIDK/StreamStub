@@ -230,4 +230,37 @@ public class SlipRendererTests
         Assert.Equal("newyear-toast", Assert.Single(SlipStyles.Select("NEWYEAR-TOAST")).Name);
         Assert.DoesNotContain(SlipStyles.Select(""), s => s.Name.StartsWith("newyear"));
     }
+
+    private static LayoutSlips Themed(Func<bool> active) =>
+        new(active, [new NamedStyle("aloft0"), new NamedStyle("aloft1")], [new NamedStyle("santa0"), new NamedStyle("santa1")], [new NamedStyle("party0"), new NamedStyle("party1")]);
+
+    private static SlipRenderer WithLayout(FixedClock clock, Func<bool> active) =>
+        new([new NamedStyle("plain0"), new NamedStyle("plain1")], new Random(1), [new NamedStyle("xmas0"), new NamedStyle("xmas1")], clock,
+            [new NamedStyle("ny0"), new NamedStyle("ny1")], Themed(active));
+
+    [Theory]
+    [InlineData(6, 1, "aloft", "plain")]
+    [InlineData(12, 25, "santa", "xmas")]
+    [InlineData(1, 1, "party", "ny")]
+    public void A_layout_with_its_own_slips_replaces_the_others_only_while_it_is_chosen(int month, int day, string chosen, string otherwise)
+    {
+        var active = false;
+        var renderer = WithLayout(On(month, day), () => active);
+        Assert.Equal([$"{otherwise}0", $"{otherwise}1"], PickedNames(renderer).Order());
+
+        active = true;
+        Assert.Equal([$"{chosen}0", $"{chosen}1"], PickedNames(renderer).Order());
+
+        active = false;
+        Assert.Equal([$"{otherwise}0", $"{otherwise}1"], PickedNames(renderer).Order());
+    }
+
+    [Fact]
+    public void A_layout_without_holiday_slips_prints_its_everyday_ones_on_christmas_day()
+    {
+        var slips = Themed(() => true) with { Christmas = [], NewYear = [] };
+        var renderer = new SlipRenderer([new NamedStyle("plain0")], new Random(1), [new NamedStyle("xmas0")], On(12, 25), layoutSlips: slips);
+
+        Assert.Equal(["aloft0", "aloft1"], PickedNames(renderer).Order());
+    }
 }

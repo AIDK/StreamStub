@@ -451,6 +451,7 @@ setInterval(() => {
 
 function connect() {
   const es = new EventSource('/api/stream');
+  es.onopen = reportLayout;   // on load, and again if the service was down when a layout was picked
   es.addEventListener('status', ev => { connected = true; snap = JSON.parse(ev.data); render(); });
   // EventSource retries by itself; just say so while it is down.
   es.onerror = () => { connected = false; snap ? render() : $('#pill').innerHTML = '<span class="dot err"></span>StreamStub not responding'; };

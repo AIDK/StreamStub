@@ -24,6 +24,7 @@ internal sealed record SlipDetails(string Name, string Game, DateTimeOffset Star
     public string Time => Start.ToString("HH:mm", Culture);
     public string Weekday => Start.ToString("dddd", Culture);
     public string LongDate => Start.ToString("ddd d MMMM yyyy", Culture);
+    public string DayAndMonth => Start.ToString("ddd d MMM", Culture);
     public string ShortDate => Start.ToString("ddd d MMM yyyy", Culture);
 }
 

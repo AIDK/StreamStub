@@ -31,6 +31,18 @@ public static class SlipStyles
         new NewYearConfettiStyle(timeZone),
     ];
 
+    // The styles that match the Aloft dashboard layout. They replace the others while that layout is chosen;
+    // a hat makes the 25 December or 1 January version. Any of them can be pinned by name.
+    public static IReadOnlyList<ISlipStyle> Aloft(TimeZoneInfo? timeZone = null, AloftHat hat = AloftHat.None) =>
+    [
+        new AloftIslandsStyle(timeZone, hat),
+        new AloftStorybookStyle(timeZone, hat),
+        new AloftChartStyle(timeZone, hat),
+        new AloftNightfallStyle(timeZone, hat),
+        new AloftWandererStyle(timeZone, hat),
+        new AloftBalloonStyle(timeZone, hat),
+    ];
+
     // The style with this name (case-insensitive), or every everyday style when the name is empty.
     public static IReadOnlyList<ISlipStyle> Select(string? name, TimeZoneInfo? timeZone = null)
     {
@@ -38,7 +50,8 @@ public static class SlipStyles
         if (string.IsNullOrWhiteSpace(name))
             return all;
 
-        var named = all.Concat(Seasonal(timeZone)).Concat(NewYear(timeZone)).ToList();
+        var named = all.Concat(Seasonal(timeZone)).Concat(NewYear(timeZone))
+            .Concat(Enum.GetValues<AloftHat>().SelectMany(hat => Aloft(timeZone, hat))).ToList();
         var match = named.FirstOrDefault(s => s.Name.Equals(name.Trim(), StringComparison.OrdinalIgnoreCase));
         return match is not null
             ? [match]

@@ -8,7 +8,12 @@ public class SlipStyleTests
 {
     private static readonly DateTimeOffset Started = new(2026, 3, 14, 18, 30, 0, TimeSpan.Zero);
 
-    public static TheoryData<string> StyleNames() => new(SlipStyles.All().Concat(SlipStyles.Seasonal()).Concat(SlipStyles.NewYear()).Select(s => s.Name));
+    public static TheoryData<string> StyleNames() => new(EveryName());
+
+    public static TheoryData<string> StyleNamesWithMargins() => new(EveryName().Where(n => !n.StartsWith("aloft")));
+
+    private static IEnumerable<string> EveryName() => SlipStyles.All().Concat(SlipStyles.Seasonal()).Concat(SlipStyles.NewYear())
+        .Concat(Enum.GetValues<AloftHat>().SelectMany(hat => SlipStyles.Aloft(hat: hat))).Select(s => s.Name);
 
     private static Slip SampleSlip(string name = "Some Streamer", string game = "Elden Ring") =>
         new(name, Started, "https://twitch.tv/some_streamer", game);
@@ -69,7 +74,7 @@ public class SlipStyleTests
     {
         using var bitmap = Style(style).Render(SampleSlip());
 
-        Assert.Equal(SKColors.White, bitmap.GetPixel(0, 0));
+        Assert.Equal(SKColors.White, bitmap.GetPixel(0, bitmap.Height - 1));
         Assert.True(DarkPixels(bitmap, 0, 0, bitmap.Width, bitmap.Height) > 1000);
     }
 
@@ -97,7 +102,7 @@ public class SlipStyleTests
     }
 
     [Theory]
-    [MemberData(nameof(StyleNames))]
+    [MemberData(nameof(StyleNamesWithMargins))]
     public void The_longest_twitch_display_name_still_renders_within_the_width(string style)
     {
         using var bitmap = Style(style).Render(SampleSlip(new string('W', 25)));
@@ -107,7 +112,7 @@ public class SlipStyleTests
     }
 
     [Theory]
-    [MemberData(nameof(StyleNames))]
+    [MemberData(nameof(StyleNamesWithMargins))]
     public void A_long_game_name_does_not_overflow_the_margins(string style)
     {
         using var bitmap = Style(style).Render(SampleSlip(game: "The Legend of Zelda: Tears of the Kingdom Collector's Edition"));
@@ -116,7 +121,7 @@ public class SlipStyleTests
     }
 
     [Theory]
-    [MemberData(nameof(StyleNames))]
+    [MemberData(nameof(StyleNamesWithMargins))]
     public void A_game_made_of_one_unbroken_word_does_not_overflow_the_margins(string style)
     {
         using var bitmap = Style(style).Render(SampleSlip(game: new string('x', 80)));
@@ -162,7 +167,7 @@ public class SlipStyleTests
     [Fact]
     public void Every_style_looks_different_for_the_same_slip()
     {
-        var renders = SlipStyles.All(TimeZoneInfo.Utc).Concat(SlipStyles.Seasonal(TimeZoneInfo.Utc)).Concat(SlipStyles.NewYear(TimeZoneInfo.Utc)).Select(s => s.Render(SampleSlip())).ToList();
+        var renders = EveryName().Select(name => Style(name).Render(SampleSlip())).ToList();
         try
         {
             for (var i = 0; i < renders.Count; i++)
@@ -221,7 +226,7 @@ public class SlipStyleTests
         var plusTwo = TimeZoneInfo.CreateCustomTimeZone("plus2", TimeSpan.FromHours(2), "plus2", "plus2");
         var slip = SampleSlip();
 
-        foreach (var name in SlipStyles.All().Concat(SlipStyles.Seasonal()).Concat(SlipStyles.NewYear()).Select(s => s.Name))
+        foreach (var name in EveryName())
         {
             using var utc = SlipStyles.Select(name, TimeZoneInfo.Utc).Single().Render(slip);
             using var shifted = SlipStyles.Select(name, plusTwo).Single().Render(slip);
