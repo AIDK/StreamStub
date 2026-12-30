@@ -15,9 +15,9 @@ public class AloftStyleTests
     public static TheoryData<string> Names() => new(Enum.GetValues<AloftHat>().SelectMany(hat => SlipStyles.Aloft(hat: hat)).Select(s => s.Name));
 
     [Fact]
-    public void There_are_six_styles_and_a_hat_adds_the_holiday_to_the_name()
+    public void There_are_nine_styles_and_a_hat_adds_the_holiday_to_the_name()
     {
-        string[] names = ["aloft-islands", "aloft-storybook", "aloft-chart", "aloft-nightfall", "aloft-wanderer", "aloft-balloon"];
+        string[] names = ["aloft-islands", "aloft-storybook", "aloft-chart", "aloft-nightfall", "aloft-wanderer", "aloft-balloon", "aloft-whale", "aloft-lighthouse", "aloft-bottle"];
 
         Assert.Equal(names, SlipStyles.Aloft().Select(s => s.Name));
         Assert.Equal(names.Select(n => n + "-xmas"), SlipStyles.Aloft(hat: AloftHat.Santa).Select(s => s.Name));
@@ -51,7 +51,7 @@ public class AloftStyleTests
             for (var y = 0; y < 600; y++)
                 AssertEdgesEqual(usual, y, bitmap, y);
 
-            const int belowPicture = 740;
+            var belowPicture = PictureBottom(style);
             for (var y = belowPicture; y < Math.Min(usual.Height, bitmap.Height) - 120; y++)
                 AssertEdgesEqual(usual, belowPicture, bitmap, y);
         }
@@ -65,6 +65,14 @@ public class AloftStyleTests
             }
         }
     }
+
+    // Below this row a style has only text, a QR code and perhaps a frame.
+    private static int PictureBottom(string style) => style switch
+    {
+        _ when style.StartsWith("aloft-lighthouse") => 1060,
+        _ when style.StartsWith("aloft-bottle") => 850,
+        _ => 740
+    };
 
     // Expected values were worked out with hash() from wwwroot/index.html and the order of GUYS in aloft-art.js.
     [Theory]

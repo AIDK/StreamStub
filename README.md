@@ -167,7 +167,7 @@ Open a set to see its slips, and click a thumbnail for the full-size picture. On
 
 ### Aloft slips
 
-Choose the Aloft layout on the status page and only these six styles are printed. Choose any other layout and the styles above come back. On 25 December and 1 January the wanderers wear Santa or party hats, instead of the Christmas and New Year sets taking over.
+Choose the Aloft layout on the status page and only these nine styles are printed. Choose any other layout and the styles above come back. On 25 December and 1 January the wanderers wear Santa or party hats, instead of the Christmas and New Year sets taking over.
 
 | Style | Look |
 | --- | --- |
@@ -177,9 +177,12 @@ Choose the Aloft layout on the status page and only these six styles are printed
 | `aloft-nightfall` | White on black, with the wanderer in a pool of light |
 | `aloft-wanderer` | A collectible card of the wanderer |
 | `aloft-balloon` | The wanderer in a hot air balloon, with the QR code as cargo |
+| `aloft-whale` | The wanderer riding a starry whale across the clouds |
+| `aloft-lighthouse` | The wanderer as the lamp of a lighthouse, with the time and day in its beams and the QR code as a window |
+| `aloft-bottle` | A floating island in a corked bottle, with the name on the label |
 
 <details>
-<summary><b>Aloft, printed only while that layout is chosen (6 styles, plus holiday hats)</b></summary>
+<summary><b>Aloft, printed only while that layout is chosen (9 styles, plus holiday hats)</b></summary>
 <br>
 
 <table>
@@ -192,6 +195,11 @@ Choose the Aloft layout on the status page and only these six styles are printed
   <tr>
     <td align="center" valign="top"><img src="docs/styles/aloft-wanderer.png" width="180" alt="Aloft wanderer card style"><br><code>aloft-wanderer</code></td>
     <td align="center" valign="top"><img src="docs/styles/aloft-balloon.png" width="180" alt="Aloft balloon style"><br><code>aloft-balloon</code></td>
+    <td align="center" valign="top"><img src="docs/styles/aloft-whale.png" width="180" alt="Aloft sky whale style"><br><code>aloft-whale</code></td>
+    <td align="center" valign="top"><img src="docs/styles/aloft-lighthouse.png" width="180" alt="Aloft lighthouse style"><br><code>aloft-lighthouse</code></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/styles/aloft-bottle.png" width="180" alt="Aloft bottle style"><br><code>aloft-bottle</code></td>
     <td align="center" valign="top"><img src="docs/styles/aloft-wanderer-xmas.png" width="180" alt="Aloft wanderer card with a Santa hat"><br><code>aloft-wanderer-xmas</code></td>
     <td align="center" valign="top"><img src="docs/styles/aloft-islands-newyear.png" width="180" alt="Aloft islands with a party hat"><br><code>aloft-islands-newyear</code></td>
   </tr>
