@@ -44,6 +44,11 @@ public static class SlipStyles
         new AloftWhaleStyle(timeZone, hat),
         new AloftLighthouseStyle(timeZone, hat),
         new AloftBottleStyle(timeZone, hat),
+        new AloftCuckooStyle(timeZone, hat),
+        new AloftAnglerStyle(timeZone, hat),
+        new AloftShipStyle(timeZone, hat),
+        new AloftNoticeStyle(timeZone, hat),
+        new AloftExpressStyle(timeZone, hat),
     ];
 
     // The style with this name (case-insensitive), or every everyday style when the name is empty.

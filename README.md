@@ -167,7 +167,7 @@ Open a set to see its slips, and click a thumbnail for the full-size picture. On
 
 ### Aloft slips
 
-Choose the Aloft layout on the status page and only these nine styles are printed. Choose any other layout and the styles above come back.
+Choose the Aloft layout on the status page and only these fourteen styles are printed. Choose any other layout and the styles above come back.
 
 To keep the Aloft layout but print the usual slips, turn off **Print Aloft slips** under the gear button. The switch is only there while Aloft is the layout, is on by default, and is remembered after a restart. While it is off, the everyday styles are printed, and the Christmas and New Year sets on their days.
 
@@ -184,9 +184,14 @@ With the switch on, on 25 December and 1 January the wanderers wear Santa or par
 | `aloft-whale` | The wanderer riding a starry whale across the clouds |
 | `aloft-lighthouse` | The wanderer as the lamp of a lighthouse, with the time and day in its beams and the QR code as a window |
 | `aloft-bottle` | A floating island in a corked bottle, with the name on the label |
+| `aloft-cuckoo` | A cuckoo clock with the wanderer at the door, hands that show the start time and the QR code as the pendulum |
+| `aloft-angler` | The wanderer fishing off the edge of the island, with the QR code on the catch |
+| `aloft-ship` | A sailing ship on the clouds, with the name on the hull and the QR code on the mainsail |
+| `aloft-notice` | A notice from a quest board, with the channel link on tear-off strips |
+| `aloft-express` | A steam train on a viaduct, printed sideways along the paper |
 
 <details>
-<summary><b>Aloft, printed only while that layout is chosen (9 styles, plus holiday hats)</b></summary>
+<summary><b>Aloft, printed only while that layout is chosen (14 styles, plus holiday hats)</b></summary>
 <br>
 
 <table>
@@ -204,6 +209,13 @@ With the switch on, on 25 December and 1 January the wanderers wear Santa or par
   </tr>
   <tr>
     <td align="center" valign="top"><img src="docs/styles/aloft-bottle.png" width="180" alt="Aloft bottle style"><br><code>aloft-bottle</code></td>
+    <td align="center" valign="top"><img src="docs/styles/aloft-cuckoo.png" width="180" alt="Aloft cuckoo clock style"><br><code>aloft-cuckoo</code></td>
+    <td align="center" valign="top"><img src="docs/styles/aloft-angler.png" width="180" alt="Aloft cloud angler style"><br><code>aloft-angler</code></td>
+    <td align="center" valign="top"><img src="docs/styles/aloft-ship.png" width="180" alt="Aloft sky ship style"><br><code>aloft-ship</code></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/styles/aloft-notice.png" width="180" alt="Aloft quest notice style"><br><code>aloft-notice</code></td>
+    <td align="center" valign="top"><img src="docs/styles/aloft-express.png" width="180" alt="Aloft sky express style, printed sideways"><br><code>aloft-express</code></td>
     <td align="center" valign="top"><img src="docs/styles/aloft-wanderer-xmas.png" width="180" alt="Aloft wanderer card with a Santa hat"><br><code>aloft-wanderer-xmas</code></td>
     <td align="center" valign="top"><img src="docs/styles/aloft-islands-newyear.png" width="180" alt="Aloft islands with a party hat"><br><code>aloft-islands-newyear</code></td>
   </tr>
