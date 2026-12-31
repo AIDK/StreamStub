@@ -175,6 +175,7 @@ section{margin-bottom:30px}
 #settings label:hover{background:#ffffff0d}
 #settings label:has(:checked){background:#ffffff17;font-weight:600}
 #settings input{accent-color:#a855f7}
+#settings .note{padding:2px 9px 0;font-size:12.5px;line-height:1.35;opacity:.8}
 #settings .sw{width:18px;height:18px;border-radius:50%;margin-left:auto;border:1px solid #ffffff44}
 :focus-visible{outline:2px solid #a855f7;outline-offset:2px}
 @media(max-width:820px){#settings{right:16px}}
@@ -300,7 +301,10 @@ function renderSettings() {
     item.swatch ? `<span class="sw" style="background:linear-gradient(135deg,${item.swatch[0]} 50%,${item.swatch[1]} 50%)"></span>` : ''}</label>`;
   const palettes = layout.palettes.length
     ? `<fieldset><legend>Palette</legend>${layout.palettes.map(p => option('palette', p, palette)).join('')}</fieldset>` : '';
-  $('#settings').innerHTML = `<fieldset><legend>Layout</legend>${LAYOUTS.map(l => option('layout', l, layout)).join('')}</fieldset>${palettes}`;
+  const slips = layout.id === 'aloft'
+    ? `<fieldset><legend>Printing</legend><label><input type="checkbox" role="switch" id="aloft-slips" aria-describedby="aloft-slips-note">Print Aloft slips</label><p class="note" id="aloft-slips-note" aria-live="polite"></p></fieldset>` : '';
+  $('#settings').innerHTML = `<fieldset><legend>Layout</legend>${LAYOUTS.map(l => option('layout', l, layout)).join('')}</fieldset>${palettes}${slips}`;
+  showAloftSlips();
 }
 
 function applyView() {
@@ -311,10 +315,12 @@ function applyView() {
 
 function toggleSettings(open) {
   $('#settings').hidden = !open;
+  if (open) loadAloftSlips();   // another browser may have changed it
   $('#gear').setAttribute('aria-expanded', open);
 }
 $('#gear').addEventListener('click', () => toggleSettings($('#settings').hidden));
 $('#settings').addEventListener('change', e => {
+  if (e.target.id === 'aloft-slips') return setAloftSlips(e.target.checked);
   const { name, value } = e.target;
   saveChoice(name, value);
   applyView();
@@ -451,7 +457,8 @@ setInterval(() => {
 
 function connect() {
   const es = new EventSource('/api/stream');
-  es.onopen = reportLayout;   // on load, and again if the service was down when a layout was picked
+  // On load, and again if the service was down when a layout was picked.
+  es.onopen = () => { reportLayout(); loadAloftSlips(); };
   es.addEventListener('status', ev => { connected = true; snap = JSON.parse(ev.data); render(); });
   // EventSource retries by itself; just say so while it is down.
   es.onerror = () => { connected = false; snap ? render() : $('#pill').innerHTML = '<span class="dot err"></span>StreamStub not responding'; };

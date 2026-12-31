@@ -109,9 +109,9 @@ if (printer.Mode != PrinterMode.None)
             styles,
             seasonal: holidays ? SlipStyles.Seasonal() : null,
             newYear: holidays ? SlipStyles.NewYear() : null,
-            // Aloft has slips of its own, with holiday hats on those two days.
+            // Aloft has slips of its own, with holiday hats on those two days, unless they are switched off on the page.
             layoutSlips: string.IsNullOrWhiteSpace(style)
-                ? new LayoutSlips(() => layout.Current == "aloft",
+                ? new LayoutSlips(() => layout.PrintsAloftSlips,
                     SlipStyles.Aloft(),
                     holidays ? SlipStyles.Aloft(hat: AloftHat.Santa) : [],
                     holidays ? SlipStyles.Aloft(hat: AloftHat.Party) : [])

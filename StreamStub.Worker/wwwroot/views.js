@@ -55,8 +55,9 @@ function saveChoice(kind, id) {
   reportLayout();
 }
 
-// Tells the service which layout is chosen, because it prints slips to match (Aloft has its own). Only a real choice
-// counts, not a ?layout= look. One request at a time, each sending the newest choice, so quick changes end up right.
+// Tells the service which layout is chosen, because it prints slips to match (Aloft has its own, unless switched off).
+// Only a real choice counts, not a ?layout= look. One request at a time, each sending the newest choice, so quick changes
+// end up right.
 let reporting = Promise.resolve();
 function reportLayout() {
   reporting = reporting.then(async () => {
@@ -65,4 +66,48 @@ function reportLayout() {
     if (!findLayout(layout)) return;
     await fetch('/api/layout/' + layout, { method: 'POST', headers: { 'X-StreamStub': 'layout' } });
   }).catch(() => { /* service is down: sent again when the page reconnects */ });
+}
+
+// Whether the Aloft layout prints its own slips. The service keeps this one, so every browser shows the same.
+let aloftSlips = true, savedAloftSlips = true, aloftSlipsNote = '', aloftSlipsChanges = 0;
+
+function showAloftSlips() {
+  const box = document.getElementById('aloft-slips');
+  if (!box) return;   // only the Aloft layout has the switch
+  box.checked = aloftSlips;
+  document.getElementById('aloft-slips-note').textContent =
+    aloftSlipsNote || (aloftSlips ? 'Slips match this layout.' : 'The usual slips are printed.');
+}
+
+// Requests go one after the other. A choice made meanwhile wins over an older answer.
+let slipRequests = Promise.resolve();
+function loadAloftSlips() {
+  slipRequests = slipRequests.then(async () => {
+    const before = aloftSlipsChanges;
+    const r = await fetch('/api/aloft-slips');
+    if (!r.ok) return;
+    const { on } = await r.json();
+    savedAloftSlips = on;
+    if (before !== aloftSlipsChanges) return;
+    aloftSlips = on;
+    aloftSlipsNote = '';
+    showAloftSlips();
+  }).catch(() => { /* service is down: asked again when the page reconnects */ });
+}
+
+function setAloftSlips(on) {
+  const change = ++aloftSlipsChanges;
+  aloftSlips = on;
+  aloftSlipsNote = '';
+  showAloftSlips();
+  slipRequests = slipRequests.then(async () => {
+    const r = await fetch('/api/aloft-slips/' + on, { method: 'POST', headers: { 'X-StreamStub': 'layout' } });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    savedAloftSlips = on;
+  }).catch(() => {
+    if (change !== aloftSlipsChanges) return;
+    aloftSlips = savedAloftSlips;
+    aloftSlipsNote = 'Could not save. Is StreamStub running?';
+    showAloftSlips();
+  });
 }
