@@ -15,9 +15,10 @@ public class AloftStyleTests
     public static TheoryData<string> Names() => new(Enum.GetValues<AloftHat>().SelectMany(hat => SlipStyles.Aloft(hat: hat)).Select(s => s.Name));
 
     [Fact]
-    public void There_are_nine_styles_and_a_hat_adds_the_holiday_to_the_name()
+    public void There_are_fourteen_styles_and_a_hat_adds_the_holiday_to_the_name()
     {
-        string[] names = ["aloft-islands", "aloft-storybook", "aloft-chart", "aloft-nightfall", "aloft-wanderer", "aloft-balloon", "aloft-whale", "aloft-lighthouse", "aloft-bottle"];
+        string[] names = ["aloft-islands", "aloft-storybook", "aloft-chart", "aloft-nightfall", "aloft-wanderer", "aloft-balloon", "aloft-whale", "aloft-lighthouse", "aloft-bottle",
+            "aloft-cuckoo", "aloft-angler", "aloft-ship", "aloft-notice", "aloft-express"];
 
         Assert.Equal(names, SlipStyles.Aloft().Select(s => s.Name));
         Assert.Equal(names.Select(n => n + "-xmas"), SlipStyles.Aloft(hat: AloftHat.Santa).Select(s => s.Name));
@@ -47,8 +48,10 @@ public class AloftStyleTests
         {
             using var bitmap = Style(style).Render(slip);
 
-            // Above y 600 is the picture. Below it the only ink allowed at the edges is a frame, which is the same on every row.
-            for (var y = 0; y < 600; y++)
+            // Above y 600 is the picture (the sideways train is all picture).
+            // Below it the only ink allowed at the edges is a frame, which is the same on every row.
+            var picture = style.StartsWith("aloft-express") ? usual.Height : 600;
+            for (var y = 0; y < picture; y++)
                 AssertEdgesEqual(usual, y, bitmap, y);
 
             var belowPicture = PictureBottom(style);
@@ -71,8 +74,26 @@ public class AloftStyleTests
     {
         _ when style.StartsWith("aloft-lighthouse") => 1060,
         _ when style.StartsWith("aloft-bottle") => 850,
+        _ when style.StartsWith("aloft-cuckoo") => 1020,
+        _ when style.StartsWith("aloft-angler") => 1060,
+        _ when style.StartsWith("aloft-ship") => 890,
+
+        // The notice's board and strips move down with the text, and the train has no text below it.
+        _ when style.StartsWith("aloft-notice") || style.StartsWith("aloft-express") => int.MaxValue,
         _ => 740
     };
+
+    [Theory]
+    [InlineData(3, 320, 256)]
+    [InlineData(21, 256, 320)]
+    public void The_cuckoo_clock_shows_the_time_the_stream_started(int hour, int onHand, int offHand)
+    {
+        var started = new DateTimeOffset(2026, 3, 14, hour, 0, 0, TimeSpan.Zero);
+        using var bitmap = new AloftCuckooStyle(TimeZoneInfo.Utc).Render(SampleSlip() with { StartedAt = started });
+
+        Assert.Equal(SKColors.Black, bitmap.GetPixel(onHand, 470));
+        Assert.Equal(SKColors.White, bitmap.GetPixel(offHand, 470));
+    }
 
     // Expected values were worked out with hash() from wwwroot/index.html and the order of GUYS in aloft-art.js.
     [Theory]
