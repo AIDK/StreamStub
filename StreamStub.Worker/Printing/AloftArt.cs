@@ -26,6 +26,10 @@ internal static class AloftArt
         ("The Bucket Knight", BucketKnight),
         ("The Star Cat", StarCat),
         ("The Lantern Ghost", LanternGhost),
+        ("The Cactus Gardener", CactusGardener),
+        ("The Penguin Postie", PenguinPostie),
+        ("The Deep Diver", DeepDiver),
+        ("The Hedgehog Baker", HedgehogBaker),
     ];
 
     // Where the brim of a hat sits on each wanderer, and how wide and tilted it is.
@@ -39,6 +43,10 @@ internal static class AloftArt
         (50, 14, 40, .05f),
         (50, 23, 36, 0),
         (48, 10, 40, -.12f),
+        (46, 18, 34, -.08f),
+        (50, 18, 36, 0),
+        (50, 10, 38, .08f),
+        (50, 24, 36, -.05f),
     ];
 
     // The dashboard's hash of the login, so a streamer is the same wanderer on paper as on the page.
@@ -237,6 +245,77 @@ internal static class AloftArt
         Line(g, "M14 96V89", 3);
         P(g, "M4 80q10-9 20 0z", Tone.Black, 0);
         Line(g, "M3 101h22", 4);
+    }
+
+    private static void CactusGardener(SKCanvas g)
+    {
+        Boots(g);
+        P(g, "M33 68Q14 68 15 48Q19 40 25 46Q24 58 33 58Z", Tone.Dots, 4);
+        P(g, "M67 74Q87 74 85 54Q81 46 75 52Q76 64 67 64Z", Tone.Dots, 4);
+        P(g, "M32 40Q32 16 50 16Q68 16 68 40V86H32Z", Tone.Dots, 9);
+        Line(g, "M41 24v8M59 26v7M38 62v8M62 60v8M50 68v8", 2);
+        P(g, "M29 84H71L66 105H34Z", Tone.Dense, 8);
+        P(g, "M24 77H76V88H24Z", Tone.Hatch, 3);
+        for (var i = 0; i < 5; i++)
+            P(g, Oval(68 + Math.Cos(i * 1.257) * 7, 20 + Math.Sin(i * 1.257) * 7, 5.5), Tone.White, 2, 0, 1.8);
+        Dot(g, 68, 20, 4);
+        Eyes(g, 42, 58, 44, 3.6);
+        Line(g, "M45 54Q50 59 55 54");
+    }
+
+    private static void PenguinPostie(SKCanvas g)
+    {
+        P(g, "M32 104l-9 12h24z", Tone.Hatch, 0);
+        P(g, "M68 104l9 12H53z", Tone.Hatch, 0);
+        P(g, "M50 14Q76 14 77 52Q88 96 70 106Q50 112 30 106Q12 96 23 52Q24 14 50 14Z", Tone.Black, 10);
+        P(g, "M50 36Q68 26 69 52Q78 92 63 102Q50 106 37 102Q22 92 31 52Q32 26 50 36Z", Tone.White, 6);
+        Eyes(g, 41, 59, 41, 4);
+        P(g, "M43 48h14l-7 10z", Tone.Hatch, 2);
+        P(g, "M26 60Q50 72 74 60L77 69Q50 83 23 69Z", Tone.Dense, 3);
+        P(g, "M62 73L76 70L81 93L69 96Z", Tone.Dense, 3);
+        P(g, "M9 76h26v19H9z", Tone.White, 3);
+        Line(g, "M9 76l13 11 13-11");
+        Dot(g, 22, 87, 3.4);
+    }
+
+    private static void DeepDiver(SKCanvas g)
+    {
+        Boots(g, Tone.Black);
+        P(g, "M34 62h32l8 40q-24 10-48 0z", Tone.Dots, 9);
+        Line(g, "M50 72v32", 2);
+        P(g, "M30 84h40v8H30z", Tone.Dense, 2);
+        P(g, Oval(25, 86, 6), Tone.Hatch, 2);
+        P(g, Oval(75, 86, 6), Tone.Hatch, 2);
+        P(g, "M43 3h14v8H43z", Tone.Dense, 2);
+        P(g, Oval(50, 36, 30), Tone.Dots, 11);
+        P(g, Oval(19, 38, 6, 9), Tone.Hatch, 2);
+        P(g, Oval(81, 38, 6, 9), Tone.Hatch, 2);
+        P(g, "M28 58h44l5 13H23z", Tone.Hatch, 4);
+        foreach (var x in new[] { 31, 43, 57, 69 })
+            Dot(g, x, 65, 2);
+        P(g, Oval(50, 38, 19), Tone.White, 3);
+        P(g, Oval(50, 38, 14), Tone.Black, 0, 0);
+        Dot(g, 44, 38, 3.4, Tone.White, 4.2);
+        Dot(g, 57, 38, 3.4, Tone.White, 4.2);
+        Line(g, "M41 31Q45 27 50 27", 2.4, true);
+        foreach (var (x, y, r) in new[] { (86, 16, 5.0), (93, 6, 3.4), (90, 27, 2.6) })
+            P(g, Oval(x, y, r), Tone.White, 0, 0, 1.6);
+    }
+
+    private static void HedgehogBaker(SKCanvas g)
+    {
+        Boots(g);
+        P(g, "M50 12L60 22L73 16L74 30L89 30L82 44L95 53L83 61L93 73L78 77L82 92L66 89L50 100L34 89L18 92L22 77L7 73L17 61L5 53L18 44L11 30L26 30L27 16L40 22Z", Tone.Hatch, 9);
+        P(g, Oval(29, 36, 7), Tone.White, 2);
+        P(g, Oval(71, 36, 7), Tone.White, 2);
+        P(g, "M28 47Q50 22 72 47Q77 72 50 82Q23 72 28 47Z", Tone.White, 6);
+        Eyes(g, 40, 60, 52, 3.8);
+        P(g, Oval(50, 64, 5, 4), Tone.Black, 0, 0);
+        Line(g, "M50 68v3M44 72Q50 76 56 72", 1.8);
+        P(g, "M33 79h34l5 27q-22 8-44 0z", Tone.White, 6);
+        Line(g, "M40 92h18v9H40z", 2);
+        P(g, "M58 86q15-15 30 0v9H58z", Tone.Dots, 4);
+        Line(g, "M66 83l4 8M74 80l4 9M82 83l3 7", 2);
     }
 
     public static void LanternPost(SKCanvas g)

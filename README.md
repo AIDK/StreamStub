@@ -65,6 +65,8 @@ Painted floating islands: each live streamer is a little wanderer on their own i
 
 <img src="docs/dashboard/aloft.png" width="500" alt="Aloft layout, Sundown sky">
 
+There are twelve wanderers: the raincoat frog, fox courier, walking kettle, mushroom, owl scholar, bucket knight, star cat, lantern ghost, cactus gardener, penguin postie, deep diver and hedgehog baker. Each streamer's wanderer comes from their login, so it stays the same on the page and on their slips.
+
 ## Requirements
 
 - The [.NET 10 SDK](https://dotnet.microsoft.com/download)

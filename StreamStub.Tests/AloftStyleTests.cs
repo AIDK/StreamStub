@@ -97,24 +97,29 @@ public class AloftStyleTests
 
     // Expected values were worked out with hash() from wwwroot/index.html and the order of GUYS in aloft-art.js.
     [Theory]
-    [InlineData("ottersignal", "The Bucket Knight")]
-    [InlineData("pixelwren", "The Mushroom")]
-    [InlineData("gravelbeard", "The Walking Kettle")]
-    [InlineData("mossyknuckles", "The Raincoat Frog")]
-    [InlineData("tinafromtuesday", "The Owl Scholar")]
-    [InlineData("brontobean", "The Fox Courier")]
+    [InlineData("voxelviv", "The Raincoat Frog")]
+    [InlineData("hexherb", "The Fox Courier")]
+    [InlineData("kiteandkeel", "The Walking Kettle")]
+    [InlineData("lantern", "The Mushroom")]
+    [InlineData("mossyknuckles", "The Owl Scholar")]
+    [InlineData("brontobean", "The Bucket Knight")]
     [InlineData("ninanoclip", "The Star Cat")]
+    [InlineData("pixelwren", "The Lantern Ghost")]
+    [InlineData("tinafromtuesday", "The Cactus Gardener")]
+    [InlineData("ottersignal", "The Penguin Postie")]
+    [InlineData("gravelbeard", "The Deep Diver")]
+    [InlineData("baker5", "The Hedgehog Baker")]
     public void A_streamer_is_the_same_wanderer_as_on_the_dashboard(string login, string title)
     {
         Assert.Equal(title, AloftArt.TitleOf(AloftArt.WandererFor(login)));
     }
 
     [Fact]
-    public void All_eight_wanderers_can_be_drawn_in_every_hat()
+    public void All_twelve_wanderers_can_be_drawn_in_every_hat()
     {
         // One login for each wanderer.
         var logins = Enumerable.Range(0, 200).Select(i => $"login{i}").DistinctBy(AloftArt.WandererFor).ToList();
-        Assert.Equal(8, logins.Count);
+        Assert.Equal(12, logins.Count);
 
         foreach (var login in logins)
         {
