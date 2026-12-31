@@ -49,6 +49,48 @@ public sealed class LayoutStoreTests : IDisposable
     }
 
     [Fact]
+    public void Aloft_slips_are_printed_by_default_but_only_on_the_aloft_layout()
+    {
+        var store = NewStore();
+        Assert.True(store.AloftSlips);
+        Assert.False(store.PrintsAloftSlips);
+
+        store.Choose("aloft");
+        Assert.True(store.PrintsAloftSlips);
+
+        store.Choose("pop");
+        Assert.False(store.PrintsAloftSlips);
+    }
+
+    [Fact]
+    public void Aloft_slips_can_be_turned_off_and_on_and_the_switch_survives_a_restart_and_other_layouts()
+    {
+        var store = NewStore();
+        store.Choose("aloft");
+        store.SetAloftSlips(false);
+        Assert.False(store.PrintsAloftSlips);
+        Assert.Equal("aloft", store.Current);
+
+        store.Choose("pop");
+        store.Choose("aloft");
+        Assert.False(store.PrintsAloftSlips);
+        Assert.False(NewStore().PrintsAloftSlips);
+
+        store.SetAloftSlips(true);
+        Assert.True(store.PrintsAloftSlips);
+        Assert.True(NewStore().PrintsAloftSlips);
+    }
+
+    [Fact]
+    public void A_damaged_switch_file_counts_as_on()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, LayoutStore.AloftSlipsFileName), "???");
+
+        Assert.True(NewStore().AloftSlips);
+    }
+
+    [Fact]
     public void A_damaged_file_counts_as_nothing_chosen()
     {
         Directory.CreateDirectory(_folder);

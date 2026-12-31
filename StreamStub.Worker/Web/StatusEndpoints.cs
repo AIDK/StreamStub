@@ -14,7 +14,7 @@ public static class StatusEndpoints
         app.MapGet("/api/events", (StatusStore store) => store.Snapshot().Events);
         app.MapGet("/api/stream", StreamAsync);
         // The custom header on the POSTs forces a CORS preflight, so another website cannot make the browser print slips
-        // or change the layout for you.
+        // or change these settings for you.
         app.MapPost("/api/print/{userId}", (HttpContext context, string userId, StatusStore store, IServiceProvider services, ILogger<StatusStore> logger, CancellationToken ct) =>
             context.Request.Headers["X-StreamStub"] != "print"
                 ? Task.FromResult(Results.Text("Forbidden.", statusCode: StatusCodes.Status403Forbidden))
@@ -25,6 +25,17 @@ public static class StatusEndpoints
             context.Request.Headers["X-StreamStub"] != "layout" ? Results.Text("Forbidden.", statusCode: StatusCodes.Status403Forbidden)
             : store.Choose(layout) ? Results.NoContent()
             : Results.Text("Not a layout name.", statusCode: StatusCodes.Status400BadRequest));
+
+        // The switch in the settings panel: whether the Aloft layout prints its own slips.
+        app.MapGet("/api/aloft-slips", (LayoutStore store) => new { on = store.AloftSlips });
+        app.MapPost("/api/aloft-slips/{on:bool}", (HttpContext context, bool on, LayoutStore store) =>
+        {
+            if (context.Request.Headers["X-StreamStub"] != "layout")
+                return Results.Text("Forbidden.", statusCode: StatusCodes.Status403Forbidden);
+
+            store.SetAloftSlips(on);
+            return Results.NoContent();
+        });
     }
 
     // Prints one slip for a channel that is live right now. Goes straight to the printer, not through the other sinks,

@@ -61,7 +61,7 @@ A sci-fi ship console: the channels are on a CRT screen, side monitors show the 
 
 ### Aloft
 
-Painted floating islands: each live streamer is a little wanderer on their own island, the printer has an island in the middle, and offline channels wait as tiles under the clouds. Click anyone to open a storybook with the stream details and the Print slip button. Shown in the Sundown sky. Wildwood and Nightfall are also available, and Aloft has its own Christmas and New Year looks, with snow or fireworks in the sky and holiday hats on the wanderers. While Aloft is your layout, the printed slips match it too (see [Aloft slips](#aloft-slips)).
+Painted floating islands: each live streamer is a little wanderer on their own island, the printer has an island in the middle, and offline channels wait as tiles under the clouds. Click anyone to open a storybook with the stream details and the Print slip button. Shown in the Sundown sky. Wildwood and Nightfall are also available, and Aloft has its own Christmas and New Year looks, with snow or fireworks in the sky and holiday hats on the wanderers. While Aloft is your layout, the printed slips match it too, unless you turn that off (see [Aloft slips](#aloft-slips)).
 
 <img src="docs/dashboard/aloft.png" width="500" alt="Aloft layout, Sundown sky">
 
@@ -167,7 +167,11 @@ Open a set to see its slips, and click a thumbnail for the full-size picture. On
 
 ### Aloft slips
 
-Choose the Aloft layout on the status page and only these nine styles are printed. Choose any other layout and the styles above come back. On 25 December and 1 January the wanderers wear Santa or party hats, instead of the Christmas and New Year sets taking over.
+Choose the Aloft layout on the status page and only these nine styles are printed. Choose any other layout and the styles above come back.
+
+To keep the Aloft layout but print the usual slips, turn off **Print Aloft slips** under the gear button. The switch is only there while Aloft is the layout, is on by default, and is remembered after a restart. While it is off, the everyday styles are printed, and the Christmas and New Year sets on their days.
+
+With the switch on, on 25 December and 1 January the wanderers wear Santa or party hats, instead of the Christmas and New Year sets taking over.
 
 | Style | Look |
 | --- | --- |
@@ -222,7 +226,7 @@ Configure printing in the `Printer` section:
 | `Printer:OutputDirectory` | `File` mode: where the `.bin` files go (default `%LOCALAPPDATA%\StreamStub\slips`) |
 | `Printer:PreviewDirectory` | Where a PNG of each slip is saved. Defaults to the output directory in `File` mode, and is off in `Spooler` mode unless set. The file name ends in the style used |
 | `Printer:Style` | Always use one style (`newspaper`, `ticket`, `receipt`, `boardingpass`, `fortune`, `comic`, `postcard` or `retrotv`; the Christmas styles `xmas-tree`, `xmas-card` and `xmas-gift` and the New Year styles `newyear-fireworks`, `newyear-toast`, `newyear-countdown` and `newyear-confetti` can be pinned too, and so can the Aloft styles, with `-xmas` or `-newyear` added for the hats). A pinned style is used whatever the dashboard layout. Empty (default) picks a random one |
-| `Printer:Seasonal` | `true` (default) prints only the three Christmas styles, picked at random, on 25 December, and only the four New Year styles on 1 January, by the computer's local date. While the Aloft layout is chosen, its own slips are printed with holiday hats instead. Set `false` to keep the usual styles, without hats, on those days |
+| `Printer:Seasonal` | `true` (default) prints only the three Christmas styles, picked at random, on 25 December, and only the four New Year styles on 1 January, by the computer's local date. While the Aloft layout prints its own slips, those wear holiday hats instead. Set `false` to keep the usual styles, without hats, on those days |
 
 The defaults in `appsettings.json` match the author's printer. Set `Printer:PrinterName` to your own printer's Windows name, or set `Printer:Mode` to `None` if you have no printer. `Spooler` mode needs Windows.
 
@@ -277,7 +281,7 @@ Git ignores that file, but it is copied into `publish\`, replacing the one there
 
 - **Client ID:** your user-secrets store, or `appsettings.Production.json` next to the exe for a published copy. It is never written to the repository.
 - **Login token:** `%LOCALAPPDATA%\StreamStub\token.json`. It is stored as plain JSON and grants read access to your follow list. Keep it private. Deleting the file makes StreamStub ask you to log in again.
-- **Dashboard layout:** `%LOCALAPPDATA%\StreamStub\layout.txt` holds the name of the layout you chose last, for matching slips to it.
+- **Dashboard layout:** `%LOCALAPPDATA%\StreamStub\layout.txt` holds the name of the layout you chose last, for matching slips to it. `aloft-slips.txt` beside it holds `on` or `off` for the Aloft slips switch, once you have used it.
 
 ## Tests
 
