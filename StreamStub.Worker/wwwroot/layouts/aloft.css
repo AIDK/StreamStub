@@ -6,8 +6,8 @@
 html[data-layout=aloft]{--ink:#2b1436;--top:#2b1436;--deep:#fbe9cc;--glow:#ffd873;--teal:#0d5a60;--paper:#f3d797;--paper2:#e8c47c;background:#12303f}
 html[data-layout=aloft][data-palette=wildwood]{background:#132c40}
 html[data-layout=aloft][data-palette=nightfall]{--top:#fdf0d5;background:#101d3c}
-html.xmas[data-layout=aloft]{--top:#f4fbff;--teal:#9b1c2c;background:#0c2226}
-html.newyear[data-layout=aloft]{--top:#fdf0d5;--teal:#6b4a0e;background:#0a0f26}
+html.xmas[data-layout=aloft]{--teal:#9b1c2c}
+html.newyear[data-layout=aloft]{--teal:#6b4a0e}
 
 html[data-layout=aloft] body{position:relative;background:transparent;color:var(--top);font:500 17px/1.45 'Alegreya Sans',Candara,sans-serif;overflow-x:clip;color-scheme:light}
 [data-layout=aloft] nav{border:0;background:none;max-width:1280px;margin:0 auto;padding:16px 20px 0}
@@ -122,11 +122,13 @@ html[data-layout=aloft] body{position:relative;background:transparent;color:var(
 [data-layout=aloft] #settings label:hover,[data-layout=aloft] #settings label:has(:checked){background:var(--paper2)}
 [data-layout=aloft] #settings input{accent-color:var(--teal)}
 
-/* Holidays: aloft-art.js swaps in a holiday sky, hats and (at Christmas) snowy ground. */
+/* Holidays: aloft-art.js adds snow or fireworks over the chosen sky, hats and (at Christmas) snowy ground. */
 [data-layout=aloft] .greet{font-family:'Almendra',Georgia,serif}
-.xmas[data-layout=aloft] .greet{color:#fff;text-shadow:0 0 18px #dc2626}
-.xmas[data-layout=aloft] .greet small{color:#e3f3ea}
-.newyear[data-layout=aloft] .greet{color:#fde68a}
+.xmas[data-layout=aloft] .greet{color:#7a0f1f;text-shadow:0 0 12px #fff}
+.newyear[data-layout=aloft] .greet{color:#4a2f05;text-shadow:0 0 12px #fff}
+[data-layout=aloft] .greet small{color:var(--top)}
+.xmas[data-layout=aloft][data-palette=nightfall] .greet{color:#fff;text-shadow:0 0 18px #dc2626}
+.newyear[data-layout=aloft][data-palette=nightfall] .greet{color:#fde68a;text-shadow:0 0 18px #d4a01788}
 .xmas .al-plate{border:2px solid #e5b84b}
 .newyear .al-plate{border:2px solid #f5c451}
 .xmas .al-book{box-shadow:0 0 0 9px #9b1c2c,0 0 0 12px #14532d,0 24px 40px #0007}

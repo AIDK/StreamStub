@@ -8,9 +8,6 @@ const SKIES = {
   sundown: { name: 'Sundown', sky: ['#f9cd74', '#f0a060', '#bf6a78', '#6b4a80', '#235468', '#12303f'], cloud: ['#ffe0a0', '#f0a27e', '#b8708c'], far: '#a45f7d', orb: '#fff2c0' },
   wildwood: { name: 'Wildwood', sky: ['#f4e49a', '#b4d090', '#5fa892', '#33777c', '#1f4a5e', '#132c40'], cloud: ['#fbf3bf', '#a8d0a0', '#5f9f94'], far: '#5a9b8c', orb: '#fffbd8' },
   nightfall: { name: 'Nightfall', sky: ['#29235c', '#453683', '#8557a0', '#54498c', '#1d3763', '#101d3c'], cloud: ['#c9a5dc', '#8b6cb8', '#5b4c94'], far: '#5e4a90', orb: '#fdf3d4', stars: true },
-  // Holiday skies. They replace the chosen one on 25 December and 1 January, so they are not in the palette list.
-  xmas: { name: 'Christmas', sky: ['#14324a', '#1f5260', '#5f8f8c', '#2e5f62', '#143a3c', '#0c2226'], cloud: ['#f4fbff', '#b9d6da', '#6f9a9e'], far: '#4f7f86', orb: '#fffaf0', stars: true, snow: true },
-  newyear: { name: 'New Year', sky: ['#0b0d2e', '#1b1a52', '#3d2c72', '#25235a', '#121a40', '#0a0f26'], cloud: ['#f5d98a', '#7d62a8', '#3c3478'], far: '#40367c', orb: '#ffe9a8', stars: true, fireworks: true },
 };
 
 function canvas(w, h, scale = 2) {
@@ -197,7 +194,7 @@ function printer(w) {
 
 /* ---------- sky ---------- */
 // Hundreds of soft brush dabs over a gradient. `stops` are pixel heights for the six sky colours.
-function paintSky(cv, W, H, sky, stops, horizon) {
+function paintSky(cv, W, H, sky, stops, horizon, holiday) {
   const k = Math.min(1.5, devicePixelRatio || 1); cv.width = W * k; cv.height = H * k;
   const g = cv.getContext('2d'), r = rng(77); g.scale(k, k);
   const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), cols = sky.sky.map(hex);
@@ -221,8 +218,12 @@ function paintSky(cv, W, H, sky, stops, horizon) {
   for (let i = 0; i < 8; i++) { const x = (i + r()) / 8 * W; cloud(x, horizon - 14 + r() * 26, W / 7 + 80, 48, c2, .22); }
   g.globalAlpha = 1;
   if (sky.stars) dabs(70, () => dot(g, r() * W, r() * horizon * .8, .8 + r() * 1.3, '#fff6d8'));
-  if (sky.snow) dabs(W * horizon / 5200, () => dot(g, r() * W, r() * horizon, .9 + r() * 1.8, '#ffffffb0'));
-  if (sky.fireworks) for (const [x, y, s, c] of [[.09, .14, 62, '#f5c451'], [.56, .09, 46, '#8ea2ff'], [.93, .34, 54, '#ff8ab0'], [.33, .27, 34, '#fde68a']]) {
+  // Holiday decorations go on top of the chosen sky.
+  if (holiday === 'xmas') dabs(W * horizon / 5200, () => dot(g, r() * W, r() * horizon, .9 + r() * 1.8, '#ffffffb0'));
+  // Deeper colours on the pale skies, where the bright ones would not show.
+  const bursts = sky.stars ? ['#f5c451', '#8ea2ff', '#ff8ab0', '#fde68a'] : ['#b8431c', '#3f45a8', '#b0245f', '#8a5608'];
+  if (holiday === 'newyear') for (const [i, [x, y, s]] of [[.09, .14, 62], [.56, .09, 46], [.93, .34, 54], [.33, .27, 34]].entries()) {
+    const c = bursts[i];
     const cx = x * W, cy = y * horizon;
     for (let i = 0; i < 18; i++) { const a = i * Math.PI / 9, far = s * (i % 2 ? .7 : 1);
       g.strokeStyle = c + 'aa'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + Math.cos(a) * far * .45, cy + Math.sin(a) * far * .45); g.lineTo(cx + Math.cos(a) * far * .85, cy + Math.sin(a) * far * .85); g.stroke();

@@ -10,7 +10,7 @@
 
   const active = () => root.dataset.layout === 'aloft';
   const holiday = () => root.classList.contains('xmas') ? 'xmas' : root.classList.contains('newyear') ? 'newyear' : '';
-  const skyKey = () => holiday() || (SKIES[root.dataset.palette] ? root.dataset.palette : 'sundown');
+  const skyKey = () => (SKIES[root.dataset.palette] ? root.dataset.palette : 'sundown');
   const lands = () => holiday() === 'xmas' ? LANDS.map(l => ({ ...l, top: '#e4eef0', hi: '#ffffff', lo: '#8fb4bc' })) : LANDS;
   const seedOf = c => hash(c.login) % 233280;
   const av = c => `<span class="al-av" aria-hidden="true" style="background:${grad(c.login)}">${avatar(c)}</span>`;
@@ -213,6 +213,35 @@
   sky.id = 'al-sky';
   sky.setAttribute('aria-hidden', 'true');
   let skySig = '';
+  // Painting a full-page sky takes long enough to feel, so each one is painted once per page size and copied from here.
+  const skies = new Map();   // sky id -> { cv, sig }
+  let size = null;           // what the sky was last measured as
+  let ahead = 0;
+
+  function skyCanvas(id) {
+    const { W, H, horizon } = size, sig = [W, H, Math.round(horizon), holiday()].join('|');
+    let kept = skies.get(id);
+    if (kept?.sig !== sig) {
+      const cv = kept?.cv || document.createElement('canvas');
+      paintSky(cv, W, H, SKIES[id], [0, horizon * .32, horizon * .68, horizon * .97, horizon + 72, Math.max(H, horizon + 400)], horizon, holiday());
+      skies.set(id, kept = { cv, sig });
+    }
+    return kept.cv;
+  }
+
+  // While the settings are open, paint the skies that could be picked next, one per turn so the panel stays usable.
+  function paintAhead() {
+    clearTimeout(ahead);
+    ahead = setTimeout(() => {
+      if (!active() || !size || document.querySelector('#settings').hidden) return;
+      const sig = [size.W, size.H, Math.round(size.horizon), holiday()].join('|');
+      const next = Object.keys(SKIES).find(id => skies.get(id)?.sig !== sig);
+      if (!next) return;
+      skyCanvas(next);
+      paintAhead();
+    }, 60);
+  }
+  document.addEventListener('click', e => { if (e.target.closest('#gear')) paintAhead(); });
 
   function backdrop() {
     const world = document.querySelector('.al-world');
@@ -220,12 +249,17 @@
     sky.style.height = '0';   // so it does not hold the page open while measuring
     const W = document.body.clientWidth, H = Math.max(document.body.scrollHeight, innerHeight);
     const horizon = Math.max(420, world.getBoundingClientRect().bottom + scrollY + 6);
-    const sig = [W, H, Math.round(horizon), skyKey()].join('|');
+    const sig = [W, H, Math.round(horizon), skyKey(), holiday()].join('|');
     sky.style.width = W + 'px';
     sky.style.height = H + 'px';
     if (sig === skySig) return;
     skySig = sig;
-    paintSky(sky, W, H, SKIES[skyKey()], [0, horizon * .32, horizon * .68, horizon * .97, horizon + 72, Math.max(H, horizon + 400)], horizon);
+    size = { W, H, horizon };
+    const painted = skyCanvas(skyKey());
+    sky.width = painted.width;
+    sky.height = painted.height;
+    sky.getContext('2d').drawImage(painted, 0, 0);
+    paintAhead();
   }
 
   /* ---------- the book ---------- */
@@ -242,11 +276,11 @@
 
   function paintPic(c) {
     const cv = book.querySelector('canvas'), box = cv.parentElement, W = box.clientWidth, H = box.clientHeight;
-    const sig = [who, c?.live, c ? cast.get(c.login) : '', skyKey(), W, H].join('|');
+    const sig = [who, c?.live, c ? cast.get(c.login) : '', skyKey(), holiday(), W, H].join('|');
     if (sig === picSig || !W) return;
     picSig = sig;
     const s = Math.min(W / 3.3, H / 3.4);
-    paintSky(cv, W, H, SKIES[skyKey()], [0, H * .3, H * .6, H * .85, H, H * 1.3], H * .84);
+    paintSky(cv, W, H, SKIES[skyKey()], [0, H * .3, H * .6, H * .85, H, H * 1.3], H * .84, holiday());
     const g = cv.getContext('2d'), k = cv.width / W;
     g.lineJoin = g.lineCap = 'round';
     const draw = (el, x, y) => g.drawImage(el, x, y, el.width / 2, el.height / 2);
