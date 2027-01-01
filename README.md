@@ -61,7 +61,7 @@ A sci-fi ship console: the channels are on a CRT screen, side monitors show the 
 
 ### Aloft
 
-Painted floating islands: each live streamer is a little wanderer on their own island, the printer has an island in the middle, and offline channels wait as tiles under the clouds. Click anyone to open a storybook with the stream details and the Print slip button. Shown in the Sundown sky. Wildwood and Nightfall are also available, and Aloft has its own Christmas and New Year looks, with snow or fireworks in the sky and holiday hats on the wanderers. While Aloft is your layout, the printed slips match it too, unless you turn that off (see [Aloft slips](#aloft-slips)).
+Painted floating islands: each live streamer is a little wanderer on their own island, the printer has an island in the middle, and offline channels wait as tiles under the clouds. Click anyone to open a storybook with the stream details and the Print slip button. Shown in the Sundown sky. Wildwood and Nightfall are also available, and Aloft has its own Christmas and New Year looks, with snow or fireworks over the sky you chose and holiday hats on the wanderers. While Aloft is your layout, the printed slips match it too, unless you turn that off (see [Aloft slips](#aloft-slips)).
 
 <img src="docs/dashboard/aloft.png" width="500" alt="Aloft layout, Sundown sky">
 
